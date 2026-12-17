@@ -16,6 +16,11 @@ replies in your own phrasing. One tap speaks the one you meant.
   both of you, stays in a running history.
 - **A profile that stays yours.** Your name, a few facts, your style and your favourite phrases are kept in this
   browser only. Export them to a file, and bring them back on another device.
+- **Your turn stays yours.** The moment you start typing, your partner's side of the screen says you're replying.
+  Yes, no, "One moment, I'm answering" and "Could you say that again?" are one tap away, with nothing to type.
+- **Any way you can point.** Type on the screen's own keys. With one-switch mode, a single button steps through
+  everything. Hover to select presses whatever the pointer rests on, for eye-gaze and head pointers.
+- **Across the table.** With the tablet lying flat, one setting turns your partner's words to face them.
 
 The reply suggestions themselves are being wired in now.
 
@@ -30,7 +35,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 in Chrome or Edge, so the microphone works. `npm test` runs the tests.
+Open http://localhost:3000 in Chrome or Edge, so the microphone works. `npm test` runs the tests. Every step, what
+you should see and a troubleshooting table are in [SETUP.md](SETUP.md).
 
 When the replies are live, they'll need a Fireworks API key in `.env.local` as `FIREWORKS_API_KEY`. The key stays on
 the server and never reaches the page.
