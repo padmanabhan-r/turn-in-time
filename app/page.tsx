@@ -1,25 +1,25 @@
 "use client";
 
-import { useCallback, type CSSProperties } from "react";
+import { useCallback } from "react";
 import { History } from "@/components/History";
 import { OnScreenKeys } from "@/components/OnScreenKeys";
 import { QuickPhrases } from "@/components/QuickPhrases";
 import { PartnerPanel } from "@/components/PartnerPanel";
 import { ProfileEditor } from "@/components/ProfileEditor";
+import { ReplyList } from "@/components/ReplyList";
 import { ScanController } from "@/components/ScanController";
 import { Settings } from "@/components/Settings";
+import { TypedField } from "@/components/TypedField";
 import { useDwell } from "@/lib/input/dwell";
 import { useInputSettings } from "@/lib/settings/input";
 import { useSession } from "@/lib/session/SessionProvider";
 import { speak } from "@/lib/speech/speak";
 import { useSettings } from "@/lib/speech/settings";
+import { useSuggestions } from "@/lib/suggest/use-suggestions";
 
 // App shell in the comp's layout: partner band on top, the user's work area
 // (typed field and replies, spoken column aside), and the key strip below.
-// Each region is filled in by its feature; the skeleton rows stand in for
-// replies that have not loaded yet.
-
-const SKELETON_WIDTHS = [62, 48, 70, 55, 40];
+// Each region is filled in by its feature.
 
 export default function Home() {
   const { state, dispatch } = useSession();
@@ -28,6 +28,9 @@ export default function Home() {
 
   // Resting the pointer on a key or reply presses it, when enabled.
   useDwell({ enabled: input.dwell, ms: input.dwellMs });
+
+  // Keeps the five replies in step with the typed letters and the partner.
+  useSuggestions();
 
   // The one way a sentence is spoken: say it first, then log the turn. A
   // quick phrase is logged as a quick turn, leaving the draft in place.
@@ -52,27 +55,8 @@ export default function Home() {
 
       <main>
         <section className="turn" aria-label="Your reply">
-          <div className="typed">
-            <span className="caps">You typed</span>
-            <span
-              className="mono"
-              aria-label={state.typed ? `You typed ${state.typed}` : "Nothing typed yet"}
-            >
-              {state.typed}
-            </span>
-            <span className="caret" aria-hidden="true" />
-          </div>
-          <ol aria-label="Replies">
-            {SKELETON_WIDTHS.map((width, i) => (
-              <li key={i}>
-                <div className="row skeleton" style={{ "--w": `${width}%` } as CSSProperties}>
-                  <span className="key">{i + 1}</span>
-                  <span className="reply" />
-                  <span />
-                </div>
-              </li>
-            ))}
-          </ol>
+          <TypedField />
+          <ReplyList choose={choose} />
         </section>
 
         <aside aria-label="Spoken so far">
