@@ -1,31 +1,72 @@
-// App shell. Each slot is filled by its feature component; the layout and
-// styling follow the design tokens once they land.
+import type { CSSProperties } from "react";
 
-type Slot = { key: string; label: string };
+// App shell in the comp's layout: partner band on top, the user's work area
+// (typed field and replies, spoken column aside), and the key strip below.
+// Each region is filled in by its feature; the skeleton rows stand in for
+// replies that have not loaded yet.
 
-const SLOTS: Slot[] = [
-  { key: "partner", label: "Partner" },
-  { key: "typed", label: "Your reply" },
-  { key: "replies", label: "Suggested replies" },
-  { key: "keys-saved", label: "Keys saved" },
-  { key: "status", label: "Status" },
-  { key: "history", label: "Conversation history" },
-  { key: "settings", label: "Settings" },
-  { key: "profile", label: "Profile" },
-  { key: "on-screen-keys", label: "On-screen keys" },
-  { key: "scanning", label: "Switch scanning" },
-  { key: "demo", label: "Demo conversation" },
-];
+const SKELETON_WIDTHS = [62, 48, 70, 55, 40];
+
+const KEY_GROUPS = ["A–F", "G–L", "M–R", "S–Z", "Space", "Delete"];
 
 export default function Home() {
   return (
-    <main className="shell">
-      <h1>Turn In Time</h1>
-      {SLOTS.map((slot) => (
-        <section key={slot.key} className="shell__slot" aria-label={slot.label} data-slot={slot.key}>
-          <h2>{slot.label}</h2>
+    <>
+      <header className="band" aria-label="Your partner">
+        <p className="partner" aria-live="polite">
+          <span className="interim">What your partner says will appear here.</span>
+        </p>
+        <div className="band-side">
+          <span className="wordmark">Turn In Time</span>
+          <div className="today caps" aria-live="polite">
+            Keys saved today<b>0</b>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section className="turn" aria-label="Your reply">
+          <div className="typed">
+            <span className="caps">You typed</span>
+            <span className="mono" aria-label="Nothing typed yet" />
+          </div>
+          <ol aria-label="Replies">
+            {SKELETON_WIDTHS.map((width, i) => (
+              <li key={i}>
+                <div className="row skeleton" style={{ "--w": `${width}%` } as CSSProperties}>
+                  <span className="key">{i + 1}</span>
+                  <span className="reply" />
+                  <span />
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
-      ))}
-    </main>
+
+        <aside aria-label="Spoken so far">
+          <span className="caps">Spoken so far</span>
+          <div className="history" />
+          <div className="status" role="status">
+            <span className="sdot" aria-hidden="true" />
+            <div>
+              <span>Live replies</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <nav className="keys" aria-label="Keys">
+        <div className="keyset">
+          {KEY_GROUPS.map((group) => (
+            <button key={group} type="button">
+              {group}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="speak" disabled>
+          Replies coming
+        </button>
+      </nav>
+    </>
   );
 }
