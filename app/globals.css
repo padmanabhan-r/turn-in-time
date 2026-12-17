@@ -483,6 +483,125 @@ aside > .caps {
   cursor: pointer;
 }
 
+/* Profile editor, tucked into a disclosure in the spoken column */
+.profile-details {
+  border-top: var(--hairline) solid var(--rule);
+  padding-top: 12px;
+}
+
+.profile-details summary {
+  color: var(--ink-muted);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.profile-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.profile-notice,
+.profile-error {
+  font-size: var(--meta-size);
+  line-height: 1.35;
+}
+
+.profile-error {
+  color: var(--voice-error);
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-field .caps {
+  color: var(--ink-muted);
+}
+
+.profile-editor input[type="text"],
+.profile-editor textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: var(--radius-key);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--meta-size);
+  line-height: 1.35;
+}
+
+.profile-editor textarea {
+  resize: vertical;
+}
+
+.phrase-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.phrase-list li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.phrase-list button,
+.profile-button {
+  flex: none;
+  min-height: var(--hit-min);
+  padding: 0 14px;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: var(--radius-key);
+  font-size: var(--meta-size);
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phrase-list button:hover,
+.profile-button:hover {
+  background: var(--paper-sunk);
+}
+
+.profile-actions,
+.profile-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-confirm p {
+  width: 100%;
+  font-size: var(--meta-size);
+}
+
+.profile-file {
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-file input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .status {
   margin-top: auto;
   display: flex;
