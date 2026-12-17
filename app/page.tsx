@@ -72,7 +72,10 @@ export default function Home() {
         <aside aria-label="Spoken so far">
           <span className="caps">Spoken so far</span>
           <History />
-          <Settings />
+          <details className="profile-details">
+            <summary className="caps">Settings</summary>
+            <Settings />
+          </details>
           <details className="profile-details">
             <summary className="caps">Your profile</summary>
             <ProfileEditor />
