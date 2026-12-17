@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { History } from "@/components/History";
 import { PartnerPanel } from "@/components/PartnerPanel";
+import { ProfileEditor } from "@/components/ProfileEditor";
 import { Settings } from "@/components/Settings";
 import { useSession } from "@/lib/session/SessionProvider";
 import { speak } from "@/lib/speech/speak";
@@ -57,6 +58,10 @@ export default function Home() {
           <span className="caps">Spoken so far</span>
           <History />
           <Settings />
+          <details className="profile-details">
+            <summary className="caps">Your profile</summary>
+            <ProfileEditor />
+          </details>
           <div className="status" role="status">
             <span className="sdot" aria-hidden="true" />
             <div>
