@@ -11,6 +11,7 @@ import { ScanController } from "@/components/ScanController";
 import { Settings } from "@/components/Settings";
 import { TypedField } from "@/components/TypedField";
 import { useDwell } from "@/lib/input/dwell";
+import { useRecall } from "@/lib/recall/use-recall";
 import { useInputSettings } from "@/lib/settings/input";
 import { useSession } from "@/lib/session/SessionProvider";
 import { speak } from "@/lib/speech/speak";
@@ -31,6 +32,9 @@ export default function Home() {
 
   // Keeps the five replies in step with the typed letters and the partner.
   useSuggestions();
+
+  // Once per partner line, brings the user's own phrases forward.
+  useRecall();
 
   // The one way a sentence is spoken: say it first, then log the turn. A
   // quick phrase is logged as a quick turn, leaving the draft in place.

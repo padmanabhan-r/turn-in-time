@@ -7,15 +7,13 @@ import type { Profile } from "@/lib/contract";
 // network. When storage is unavailable (a private window, for instance) the
 // app runs on the in-memory demo profile and says so.
 
+import { DEMO_PROFILE as PERSONA } from "@/lib/profile/demo-persona";
+
 export const PROFILE_KEY = "turn-in-time.profile";
 
-// Placeholder until the demo persona lands with the recall feature.
-export const DEMO_PROFILE: Profile = {
-  name: "Meera",
-  facts: ["Granddaughter Anu is learning the violin"],
-  style: "Short, dry humour",
-  phrases: [{ id: "p-yes-i-d-love-to", text: "Yes, I'd love to.", uses: 1 }],
-};
+// The invented demo persona; re-exported so the editor can offer it as the
+// reset target.
+export const DEMO_PROFILE: Profile = PERSONA;
 
 export class ImportError extends Error {
   constructor(message: string) {

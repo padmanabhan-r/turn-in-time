@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Profile } from "@/lib/contract";
-import { loadProfile, saveProfile } from "@/lib/profile/store";
+import { DEMO_PROFILE, loadProfile, saveProfile } from "@/lib/profile/store";
 import { initialState, reducer, type Action, type SessionState } from "@/lib/session/reducer";
 
 export type SessionContextValue = {
@@ -20,8 +20,9 @@ export type SessionContextValue = {
   persisted: boolean;
 };
 
-// Placeholder until the demo persona lands with the recall feature.
-export const EMPTY_PROFILE: Profile = { name: "", facts: [], style: "", phrases: [] };
+// The screen starts on the demo persona; the saved profile, if there is one,
+// replaces it once loaded.
+export const EMPTY_PROFILE: Profile = DEMO_PROFILE;
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
