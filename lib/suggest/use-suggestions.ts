@@ -26,7 +26,9 @@ function statusForError(code: Extract<SuggestEvent, { type: "error" }>["code"]):
 export function useSuggestions(): void {
   const { state, dispatch } = useSession();
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   const lastPartner = [...state.turns].reverse().find((turn) => turn.who === "partner");
   const partnerKey = lastPartner ? `${lastPartner.at}:${lastPartner.text}` : "";
