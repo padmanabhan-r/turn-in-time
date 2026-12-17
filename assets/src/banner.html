@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Turn In Time banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stock: #0f3a2c;
+    --stock-raised: #16473a;
+    --on-stock: #e9f1ec;
+    --on-stock-muted: #a9c2b6;
+    --copper-display: #e0602a;
+    --paper: #f6f7f3;
+    --font-sentence: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-label: "Archivo", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 800px; overflow: hidden; }
+  body {
+    position: relative;
+    background: var(--stock);
+    color: var(--on-stock);
+    font-family: var(--font-sentence);
+  }
+  body::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 8px;
+    background: var(--copper-display);
+  }
+  .copy {
+    position: absolute;
+    left: 108px;
+    top: 92px;
+    width: 870px;
+    z-index: 2;
+  }
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-label);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: 23px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--on-stock-muted);
+  }
+  .wordmark::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--copper-display);
+  }
+  h1 {
+    margin-top: 44px;
+    font-size: 78px;
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--on-stock);
+  }
+  h1 span { color: var(--copper-display); }
+  p.lead {
+    margin-top: 34px;
+    font-size: 26px;
+    line-height: 1.45;
+    color: var(--on-stock-muted);
+    max-width: 800px;
+  }
+  .chips {
+    display: flex;
+    gap: 16px;
+    margin-top: 42px;
+  }
+  .chip {
+    padding: 14px 24px;
+    border: 1.5px solid var(--on-stock-muted);
+    border-radius: 999px;
+    font-family: var(--font-label);
+    font-stretch: 125%;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-stock);
+    white-space: nowrap;
+  }
+  .shot {
+    position: absolute;
+    top: 70px;
+    right: 48px;
+    width: 1030px;
+    transform: rotate(-3deg);
+    border: 8px solid var(--paper);
+    border-radius: 16px;
+    box-shadow: 22px 22px 0 rgba(0, 0, 0, 0.38);
+    overflow: hidden;
+    z-index: 1;
+    background: var(--paper);
+  }
+  .shot img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="wordmark">Turn In Time</div>
+    <h1>Your initials become<br /><span>your sentence.</span></h1>
+    <p class="lead">Turn In Time listens to your partner, takes a few typed letters, and offers five full replies in your own words. One tap speaks one.</p>
+    <div class="chips">
+      <span class="chip">Fireworks Ultra-fast Buildathon</span>
+      <span class="chip">Indie &middot; Open-weight models</span>
+    </div>
+  </div>
+  <div class="shot">
+    <img src="../screens/conversation.jpg" alt="The Turn In Time conversation screen" />
+  </div>
+</body>
+</html>
