@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { isReplying } from "@/lib/input/quick-phrases";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useListener } from "@/lib/speech/listen";
 
@@ -88,6 +89,9 @@ export function PartnerPanel() {
               {listener.listening ? "Stop listening" : "Listen to Sam"}
             </button>
           </div>
+        )}
+        {isReplying(state) && (
+          <p className="replying caps">{state.profile.name || "You"} is replying…</p>
         )}
       </div>
       <div className="band-side">

@@ -27,7 +27,7 @@ export type Action =
   | { type: "candidate/at"; index: number; text: string }
   | { type: "recall/set"; phrases: string[] }
   | { type: "status/set"; status: Status }
-  | { type: "user/spoke"; text: string; at: number };
+  | { type: "user/spoke"; text: string; at: number; countKeysSaved?: boolean };
 
 export function initialState(profile: Profile): SessionState {
   return {
@@ -104,7 +104,8 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, status: a.status };
 
     case "user/spoke": {
-      const saved = keysSaved(a.text, s.keysPressed);
+      // A quick phrase was not typed for, so it saves no keys.
+      const saved = a.countKeysSaved === false ? 0 : keysSaved(a.text, s.keysPressed);
       return {
         ...s,
         turns: [...s.turns, { who: "user", text: a.text, at: a.at }],

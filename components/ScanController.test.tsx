@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnScreenKeys } from "@/components/OnScreenKeys";
+import { QuickPhrases } from "@/components/QuickPhrases";
 import { ScanController } from "@/components/ScanController";
 import { saveInputSettings } from "@/lib/settings/input";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
@@ -36,6 +37,7 @@ function renderScan(choose: (text: string) => void, actions: Action[] = []) {
     <SessionProvider>
       <ScanController choose={choose}>
         <Seed actions={actions} />
+        <QuickPhrases choose={choose} />
         <OnScreenKeys />
         <Probe />
       </ScanController>
@@ -78,9 +80,11 @@ describe("ScanController", () => {
     expect(document.body).toHaveClass("scan-on");
     expect(document.querySelector('[data-scan="on"]')).toBeNull();
 
-    tick();
+    tick(); // replies group → quick phrases
+    expect(document.querySelector('[data-scan="on"]')).toHaveAccessibleName("Quick phrases");
+    tick(); // → A–F
     expect(document.querySelector('[data-scan="on"]')?.textContent).toBe("A–F");
-    tick();
+    tick(); // → G–L
     expect(document.querySelector('[data-scan="on"]')?.textContent).toBe("G–L");
   });
 
@@ -109,7 +113,8 @@ describe("ScanController", () => {
     saveInputSettings({ scan: true, scanMs: 1000 });
     renderScan(vi.fn());
 
-    tick(); // replies group → A–F
+    tick(); // replies group → quick phrases
+    tick(); // → A–F
     press("Enter"); // into the letters, on A
     tick(); // B
     press("Enter");
