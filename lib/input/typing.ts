@@ -9,8 +9,9 @@ export function appendLetter(typed: string, letter: string): string {
   return typed.endsWith(" ") ? typed + value : `${typed} ${value}`;
 }
 
-export function appendSpace(typed: string): string | null {
-  if (!typed || typed.endsWith(" ")) return null;
+// A space is always added, at the start, in the middle or at the end, so
+// every press of Space visibly moves the caret and shows a space.
+export function appendSpace(typed: string): string {
   return `${typed} `;
 }
 

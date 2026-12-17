@@ -311,6 +311,15 @@ main {
 .typed .caps {
   color: var(--ink-muted);
   white-space: nowrap;
+  flex: none;
+}
+
+.typed-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 /* The typing surface: a focusable input laid invisibly over the whole typed
@@ -355,12 +364,52 @@ main {
   content: "";
 }
 
+/* A space in the typed letters is a wider gap with a quiet ink-muted mark,
+   so leading, middle and trailing spaces are visible and the caret moves. */
+.space-mark {
+  position: relative;
+  display: inline-block;
+  width: 0.5em;
+  letter-spacing: 0;
+}
+
+.space-mark::after {
+  content: "·";
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  font-size: 0.22em;
+  line-height: 1;
+  color: var(--ink-muted);
+}
+
 .caret {
+  flex: none;
   width: 4px;
   height: calc(var(--monogram-size) * 0.82);
   background: var(--ink);
-  margin-left: -18px;
   animation: blink 1.1s steps(1) infinite;
+}
+
+.typed-prompt {
+  font-size: var(--exact-size);
+  line-height: 1.2;
+  color: var(--ink-muted);
+}
+
+.prompt-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .prompt-pointer {
+    display: none;
+  }
+
+  .prompt-touch {
+    display: inline;
+  }
 }
 
 @keyframes blink {
@@ -844,8 +893,11 @@ aside > .caps {
   min-width: 0;
 }
 
+/* An opened group has its letters plus Back, Space and Delete, sharing the
+   strip evenly whatever the letter count. */
 .keyset.letters {
-  grid-template-columns: repeat(6, 1fr) 1.2fr;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .keys button {
@@ -854,6 +906,8 @@ aside > .caps {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  min-width: 0;
+  padding: 0 4px;
   border-right: var(--hairline) solid var(--rule);
   font-family: var(--font-label);
   font-stretch: 125%;
@@ -976,6 +1030,11 @@ aside > .caps {
     grid-auto-rows: 60px;
   }
 
+  .keyset.letters {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .keys-row {
     grid-template-columns: 1fr;
   }
@@ -992,8 +1051,8 @@ aside > .caps {
     font-size: 15px;
   }
 
-  .keyset button:nth-child(5),
-  .keyset button:nth-child(6) {
+  .keyset:not(.letters) button:nth-child(5),
+  .keyset:not(.letters) button:nth-child(6) {
     grid-column: span 2;
   }
 

@@ -16,6 +16,7 @@ import {
   REPLIES_GROUP_ID,
   SPACE_GROUP_ID,
 } from "@/lib/input/key-groups";
+import { requestTypedFocus } from "@/lib/input/focus-typed";
 import { appendLetter, appendSpace, deleteLast } from "@/lib/input/typing";
 import { QUICK_GROUP_ID, QUICK_PHRASES } from "@/lib/input/quick-phrases";
 import { useSession } from "@/lib/session/SessionProvider";
@@ -55,7 +56,7 @@ function itemCount(group: ScanGroup): number {
     case "quick":
       return QUICK_PHRASES.length;
     case "letters":
-      return group.letters.length + 1; // the letters and Back
+      return group.letters.length + 3; // the letters, Back, Space and Delete
     default:
       return 1;
   }
@@ -188,29 +189,47 @@ export function ScanController({
       return;
     }
     if (group.kind === "letters") {
-      if (pos.item < group.letters.length) {
+      const count = group.letters.length;
+      if (pos.item < count) {
         dispatch({
           type: "typed/set",
           text: appendLetter(typed, group.letters[pos.item]),
           countsAsKey: true,
         });
-      } else {
+        requestTypedFocus();
+      } else if (pos.item === count) {
         setPosition({ level: "group", groupId: group.id, item: 0 });
+      } else if (pos.item === count + 1) {
+        dispatch({ type: "typed/set", text: appendSpace(typed), countsAsKey: true });
+        requestTypedFocus();
+      } else {
+        const next = deleteLast(typed);
+        if (next !== null) {
+          dispatch({ type: "typed/set", text: next, countsAsKey: true });
+          requestTypedFocus();
+        }
       }
       return;
     }
     if (group.kind === "space") {
-      const next = appendSpace(typed);
-      if (next !== null) dispatch({ type: "typed/set", text: next, countsAsKey: true });
+      dispatch({ type: "typed/set", text: appendSpace(typed), countsAsKey: true });
+      requestTypedFocus();
       return;
     }
     const next = deleteLast(typed);
-    if (next !== null) dispatch({ type: "typed/set", text: next, countsAsKey: true });
+    if (next !== null) {
+      dispatch({ type: "typed/set", text: next, countsAsKey: true });
+      requestTypedFocus();
+    }
   }, [activePosition, candidates, typed, choose, dispatch]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (isTypingTarget(event.target)) return;
+      // The typed initials field does not take digits, Space or Enter as text,
+      // so number keys and the switch keys still reach the scanner from it.
+      const typedInput =
+        event.target instanceof HTMLElement && event.target.classList.contains("typed-input");
+      if (isTypingTarget(event.target) && !typedInput) return;
       if (!scanning) {
         if (/^[1-6]$/.test(event.key)) selectReply(Number(event.key) - 1);
         return;
