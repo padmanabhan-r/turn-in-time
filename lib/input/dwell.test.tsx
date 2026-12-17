@@ -9,7 +9,7 @@ function Harness({ enabled, ms }: { enabled: boolean; ms: number }) {
   useDwell({ enabled, ms });
   return (
     <button type="button" data-dwell onClick={onClick}>
-      Yes, I'd love to.
+      {"Yes, I'd love to."}
     </button>
   );
 }
