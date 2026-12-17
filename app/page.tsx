@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { PartnerPanel } from "@/components/PartnerPanel";
 
 // App shell in the comp's layout: partner band on top, the user's work area
 // (typed field and replies, spoken column aside), and the key strip below.
@@ -12,17 +13,7 @@ const KEY_GROUPS = ["A–F", "G–L", "M–R", "S–Z", "Space", "Delete"];
 export default function Home() {
   return (
     <>
-      <header className="band" aria-label="Your partner">
-        <p className="partner" aria-live="polite">
-          <span className="interim">What your partner says will appear here.</span>
-        </p>
-        <div className="band-side">
-          <span className="wordmark">Turn In Time</span>
-          <div className="today caps" aria-live="polite">
-            Keys saved today<b>0</b>
-          </div>
-        </div>
-      </header>
+      <PartnerPanel />
 
       <main>
         <section className="turn" aria-label="Your reply">
