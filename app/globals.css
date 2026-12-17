@@ -738,8 +738,11 @@ aside > .caps {
   cursor: pointer;
 }
 
-.status {
+.status-wrap {
   margin-top: auto;
+}
+
+.status {
   display: flex;
   align-items: flex-start;
   gap: 10px;

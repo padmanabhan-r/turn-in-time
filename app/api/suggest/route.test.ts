@@ -83,3 +83,33 @@ describe("POST /api/suggest", () => {
     expect(status).toBe(400);
   });
 });
+
+describe("POST /api/suggest rate limit", () => {
+  it("the 31st call in 10 s from one visitor gets rate_limited, not an exception", async () => {
+    chatStreamMock.mockImplementation(() =>
+      yieldAll(["Yes, I'd love to.\n"]),
+    );
+
+    const request = () =>
+      new Request("http://local/api/suggest", {
+        method: "POST",
+        headers: { "x-forwarded-for": "203.0.113.9, 10.0.0.1" },
+        body: JSON.stringify(validRequest),
+      });
+
+    for (let i = 0; i < 30; i++) {
+      const { status } = await POST(request());
+      expect(status).toBe(200);
+    }
+
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    const events = text
+      .split("\n")
+      .filter((line) => line.trim() !== "")
+      .map((line) => JSON.parse(line) as SuggestEvent);
+    expect(events).toEqual([{ type: "error", code: "rate_limited" }]);
+    expect(chatStreamMock).toHaveBeenCalledTimes(30);
+  });
+});

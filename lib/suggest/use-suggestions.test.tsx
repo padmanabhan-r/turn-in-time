@@ -195,3 +195,130 @@ describe("useSuggestions", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("useSuggestions failure handling", () => {
+  it("no candidate within 1.5 s fills the list from saved phrases; live candidates replace them", async () => {
+    vi.useFakeTimers();
+    try {
+      const pending: { resolve: (response: Response) => void }[] = [];
+      fetchMock.mockImplementation(
+        () =>
+          new Promise<Response>((resolve) => {
+            pending.push({ resolve });
+          }),
+      );
+      renderHarness();
+
+      act(() => {
+        screen.getByRole("button", { name: "type-yi" }).click();
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1600);
+      });
+
+      expect(probe().status).toBe("fallback");
+      expect(probe().source).toBe("fallback");
+      expect(probe().candidates).toContain("Yes, I'd love to.");
+
+      // The live response lands after the budget: it replaces the fallback.
+      await act(async () => {
+        pending[0].resolve(
+          ndjson([
+            { type: "candidate", index: 0, text: "Yes, I'll be there." },
+            { type: "done", ms: 10, source: "live" },
+          ]),
+        );
+        await vi.advanceTimersByTimeAsync(10);
+      });
+
+      expect(probe().status).toBe("live");
+      expect(probe().source).toBe("live");
+      expect(probe().candidates).toEqual(["Yes, I'll be there."]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("offline makes no fetch, shows the saved list and the offline status", () => {
+    Object.defineProperty(window.navigator, "onLine", {
+      value: false,
+      configurable: true,
+    });
+    try {
+      renderHarness();
+      act(() => {
+        screen.getByRole("button", { name: "type-yi" }).click();
+      });
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(probe().status).toBe("offline");
+      expect(probe().source).toBe("fallback");
+      expect(probe().candidates).toContain("Yes, I'd love to.");
+    } finally {
+      Object.defineProperty(window.navigator, "onLine", {
+        value: true,
+        configurable: true,
+      });
+    }
+  });
+
+  it("a no_credit error parks this visit on saved phrases", async () => {
+    fetchMock.mockResolvedValueOnce(
+      ndjson([{ type: "error", code: "no_credit" }]),
+    );
+    renderHarness();
+
+    act(() => {
+      screen.getByRole("button", { name: "type-yi" }).click();
+    });
+    await waitFor(() => expect(probe().status).toBe("no_credit"));
+    expect(probe().source).toBe("fallback");
+    expect(probe().candidates).toContain("Yes, I'd love to.");
+
+    // Later calls go straight to the saved phrases, no fetch.
+    act(() => {
+      screen.getByRole("button", { name: "type-y" }).click();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(probe().status).toBe("no_credit");
+    expect(probe().candidates.length).toBeGreaterThan(0);
+  });
+
+  it("retry asks for live replies again", async () => {
+    const { requestSuggestRetry } = await import("@/lib/suggest/retry");
+    Object.defineProperty(window.navigator, "onLine", {
+      value: false,
+      configurable: true,
+    });
+    try {
+      fetchMock.mockResolvedValue(
+        ndjson([
+          { type: "candidate", index: 0, text: "Yes, I'd love to." },
+          { type: "done", ms: 1, source: "live" },
+        ]),
+      );
+      renderHarness();
+
+      act(() => {
+        screen.getByRole("button", { name: "final" }).click();
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      Object.defineProperty(window.navigator, "onLine", {
+        value: true,
+        configurable: true,
+      });
+      act(() => {
+        requestSuggestRetry();
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(probe().status).toBe("live"));
+    } finally {
+      Object.defineProperty(window.navigator, "onLine", {
+        value: true,
+        configurable: true,
+      });
+    }
+  });
+});

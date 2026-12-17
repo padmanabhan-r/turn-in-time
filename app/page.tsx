@@ -10,6 +10,7 @@ import { ProfileEditor } from "@/components/ProfileEditor";
 import { ReplyList } from "@/components/ReplyList";
 import { ScanController } from "@/components/ScanController";
 import { Settings } from "@/components/Settings";
+import { StatusLine } from "@/components/StatusLine";
 import { TypedField } from "@/components/TypedField";
 import { useDwell } from "@/lib/input/dwell";
 import { useRecall } from "@/lib/recall/use-recall";
@@ -76,11 +77,8 @@ export default function Home() {
             <summary className="caps">Your profile</summary>
             <ProfileEditor />
           </details>
-          <div className="status" role="status">
-            <span className="sdot" aria-hidden="true" />
-            <div>
-              <span>Live replies</span>
-            </div>
+          <div className="status-wrap">
+            <StatusLine />
           </div>
         </aside>
       </main>
