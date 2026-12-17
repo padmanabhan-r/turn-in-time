@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { MAX_SCAN_MS, MIN_SCAN_MS, useInputSettings } from "@/lib/settings/input";
 import { MAX_RATE, MIN_RATE } from "@/lib/speech/speak";
 import { useSettings } from "@/lib/speech/settings";
 
-// Voice and speaking rate. Kept small and quiet in the spoken column; the
-// choice is stored in localStorage and restored on the next visit.
+// Voice and speaking rate, and the one-switch scanning settings. Kept small
+// and quiet in the spoken column; every choice is stored in localStorage and
+// restored on the next visit.
 
 export function Settings() {
   const { settings, updateSettings } = useSettings();
+  const { settings: input, updateSettings: updateInput } = useInputSettings();
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const voiceId = useId();
   const rateId = useId();
+  const scanId = useId();
+  const scanStepId = useId();
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
@@ -52,6 +57,32 @@ export function Settings() {
         step={0.05}
         value={settings.rate}
         onChange={(event) => updateSettings({ ...settings, rate: Number(event.target.value) })}
+      />
+
+      <label className="caps" htmlFor={scanId}>
+        One-switch mode
+      </label>
+      <input
+        id={scanId}
+        type="checkbox"
+        checked={input.scan}
+        onChange={(event) => updateInput({ ...input, scan: event.target.checked })}
+      />
+
+      <label className="caps" htmlFor={scanStepId}>
+        Scan step <span className="rate-value">{(input.scanMs / 1000).toFixed(1)}s</span>
+      </label>
+      <input
+        id={scanStepId}
+        type="range"
+        aria-label="Scan step seconds"
+        min={MIN_SCAN_MS / 1000}
+        max={MAX_SCAN_MS / 1000}
+        step={0.1}
+        value={input.scanMs / 1000}
+        onChange={(event) =>
+          updateInput({ ...input, scanMs: Math.round(Number(event.target.value) * 1000) })
+        }
       />
     </section>
   );
