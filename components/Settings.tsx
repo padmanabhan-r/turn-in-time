@@ -25,6 +25,7 @@ export function Settings() {
   const scanStepId = useId();
   const dwellId = useId();
   const dwellTimeId = useId();
+  const flipId = useId();
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
@@ -117,6 +118,16 @@ export function Settings() {
         onChange={(event) =>
           updateInput({ ...input, dwellMs: Math.round(Number(event.target.value) * 1000) })
         }
+      />
+
+      <label className="caps" htmlFor={flipId}>
+        Turn your partner&apos;s words to face them
+      </label>
+      <input
+        id={flipId}
+        type="checkbox"
+        checked={input.flip}
+        onChange={(event) => updateInput({ ...input, flip: event.target.checked })}
       />
     </section>
   );

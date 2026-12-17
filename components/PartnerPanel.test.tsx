@@ -1,8 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PartnerPanel } from "@/components/PartnerPanel";
+import { Settings } from "@/components/Settings";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
 import type { Action } from "@/lib/session/reducer";
+import { saveInputSettings } from "@/lib/settings/input";
 
 type ResultLike = { isFinal: boolean; 0: { transcript: string } };
 
@@ -65,6 +67,7 @@ beforeEach(() => {
 afterEach(() => {
   delete (window as unknown as Record<string, unknown>).SpeechRecognition;
   delete (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+  localStorage.clear();
 });
 
 describe("PartnerPanel", () => {
@@ -226,5 +229,58 @@ describe("PartnerPanel", () => {
     });
 
     expect(screen.queryByText(/is replying…$/)).not.toBeInTheDocument();
+  });
+
+  it("the setting 'Turn your partner's words to face them' adds the flipped class to the band and survives a reload", async () => {
+    const first = render(
+      <SessionProvider>
+        <PartnerPanel />
+        <Settings />
+      </SessionProvider>,
+    );
+    expect(screen.getByRole("banner", { name: "Your partner" })).not.toHaveClass("flipped");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Turn your partner's words to face them" }));
+    await waitFor(() =>
+      expect(screen.getByRole("banner", { name: "Your partner" })).toHaveClass("flipped"),
+    );
+
+    first.unmount();
+    render(
+      <SessionProvider>
+        <PartnerPanel />
+        <Settings />
+      </SessionProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("banner", { name: "Your partner" })).toHaveClass("flipped"),
+    );
+  });
+
+  it("flipped, the band's text is still announced to screen readers in order", async () => {
+    saveInputSettings({ flip: true });
+    render(
+      <SessionProvider>
+        <Seed
+          actions={[
+            { type: "partner/final", text: "Are you coming to dinner Saturday?", at: 1000 },
+            { type: "typed/set", text: "y", countsAsKey: true },
+          ]}
+        />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    await screen.findByText("Meera is replying…");
+
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    expect(band).toHaveClass("flipped");
+    const text = band.textContent ?? "";
+    expect(text.indexOf("Sam")).toBeLessThan(text.indexOf("Are you coming to dinner Saturday?"));
+    expect(text.indexOf("Are you coming to dinner Saturday?")).toBeLessThan(
+      text.indexOf("Meera is replying…"),
+    );
   });
 });
