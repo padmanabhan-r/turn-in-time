@@ -1,0 +1,81 @@
+/* Turn In Time design tokens: Calling card */
+:root {
+  /* Card stock and paper */
+  --stock: #0f3a2c;          /* partner band, primary action */
+  --stock-raised: #16473a;   /* band controls, hover on stock */
+  --on-stock: #e9f1ec;       /* text on stock */
+  --on-stock-muted: #a9c2b6; /* interim words, labels on stock */
+  --paper: #f6f7f3;          /* work area */
+  --paper-sunk: #e8ede9;     /* key strip, scan highlight fill */
+  --ink: #15201b;            /* sentences */
+  --ink-muted: #4b5a53;      /* labels, meta, secondary */
+  --rule: #d5dad5;           /* hairlines between rows */
+  --rule-strong: #15201b;    /* the rule under the monogram and above the keys */
+
+  /* Copper engraving ink: matched initials, the monogram, the band edge. Nothing else. */
+  --copper: #b4471a;          /* initials inside replies (5.1:1 on paper) */
+  --copper-display: #e0602a; /* monogram and band edge (large only) */
+
+  /* State colours: each means one thing only */
+  --live: #2f9e63;           /* live replies */
+  --saved-mode: #a86a12;     /* using saved phrases (fallback, offline, rate limited, paused) */
+  --voice-error: #b8382f;    /* microphone denied or failed, on paper */
+  --voice-error-on-stock: #ff8f80; /* the same meaning on the green band (5.7:1) */
+  --listening: #7fe0a8;      /* listening dot on stock */
+
+  /* Focus and scanning */
+  --focus: #0f3a2c;
+  --scan-fill: #e3ece7;
+
+  /* Type. The two families are self-hosted through next/font and exposed on the root element. */
+  --font-sentence: var(--font-atkinson), system-ui, sans-serif;
+  --font-label: var(--font-archivo), system-ui, sans-serif; /* always font-stretch: 125% */
+  --label-size: 0.8125rem;   /* 13px caps */
+  --label-tracking: 0.14em;
+  --meta-size: 0.9375rem;    /* 15px */
+  --history-size: 1.125rem;  /* 18px */
+  --exact-size: 1.375rem;    /* 22px */
+  --reply-size: 1.875rem;    /* 30px */
+  --partner-size: 2.875rem;  /* 46px */
+  --monogram-size: 4.75rem;  /* 76px */
+
+  /* Space and size */
+  --gutter: 48px;
+  --band-height: 184px;
+  --row-height: 66px;
+  --keycap: 36px;
+  --keys-height: 112px;
+  --aside-width: 360px;
+  --hit-min: 56px;
+  --radius-key: 6px;
+  --hairline: 1px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+}
+
+@media (max-width: 1279px) {
+  :root {
+    --gutter: 32px;
+    --band-height: 164px;
+    --partner-size: 2.375rem;
+    --reply-size: 1.75rem;
+    --monogram-size: 4rem;
+    --aside-width: 300px;
+    --row-height: 62px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --gutter: 20px;
+    --band-height: auto;
+    --partner-size: 1.75rem;
+    --reply-size: 1.375rem;
+    --monogram-size: 3rem;
+    --row-height: 60px;
+    --keys-height: 88px;
+  }
+}
