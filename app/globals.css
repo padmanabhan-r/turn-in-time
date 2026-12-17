@@ -123,6 +123,12 @@ button {
   margin-top: 8px;
 }
 
+/* Turn the partner's words to face them across the table. Visual only: the
+   text keeps its reading order for screen readers. */
+.band.flipped .partner {
+  transform: rotate(180deg);
+}
+
 .band-left {
   min-width: 0;
 }

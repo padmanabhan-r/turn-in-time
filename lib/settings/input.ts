@@ -21,6 +21,7 @@ export type InputSettings = {
   scanMs: number;
   dwell: boolean;
   dwellMs: number;
+  flip: boolean;
 };
 
 export const DEFAULT_INPUT_SETTINGS: InputSettings = {
@@ -28,6 +29,7 @@ export const DEFAULT_INPUT_SETTINGS: InputSettings = {
   scanMs: DEFAULT_SCAN_MS,
   dwell: false,
   dwellMs: DEFAULT_DWELL_MS,
+  flip: false,
 };
 
 export function clampScanMs(ms: number): number {
@@ -46,6 +48,7 @@ function cleanSettings(settings: Partial<InputSettings>): InputSettings {
     scanMs: typeof settings.scanMs === "number" ? clampScanMs(settings.scanMs) : DEFAULT_SCAN_MS,
     dwell: settings.dwell === true,
     dwellMs: typeof settings.dwellMs === "number" ? clampDwellMs(settings.dwellMs) : DEFAULT_DWELL_MS,
+    flip: settings.flip === true,
   };
 }
 
@@ -58,6 +61,7 @@ export function parseInputSettings(raw: string | null): InputSettings {
       scanMs: typeof parsed.scanMs === "number" ? parsed.scanMs : DEFAULT_SCAN_MS,
       dwell: parsed.dwell === true,
       dwellMs: typeof parsed.dwellMs === "number" ? parsed.dwellMs : DEFAULT_DWELL_MS,
+      flip: parsed.flip === true,
     });
   } catch {
     return DEFAULT_INPUT_SETTINGS;

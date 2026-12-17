@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { isReplying } from "@/lib/input/quick-phrases";
 import { useSession } from "@/lib/session/SessionProvider";
+import { useInputSettings } from "@/lib/settings/input";
 import { useListener } from "@/lib/speech/listen";
 
 // The partner band: what the partner said, large enough to read across the
@@ -13,6 +14,7 @@ export const PARTNER_NAME = "Sam";
 
 export function PartnerPanel() {
   const { state, dispatch } = useSession();
+  const { settings: input } = useInputSettings();
   const [draft, setDraft] = useState("");
 
   const listener = useListener({
@@ -35,7 +37,7 @@ export function PartnerPanel() {
 
   return (
     <header
-      className={`band${listener.listening ? " listening" : ""}${voiceOff ? " voice-off" : ""}`}
+      className={`band${listener.listening ? " listening" : ""}${voiceOff ? " voice-off" : ""}${input.flip ? " flipped" : ""}`}
       aria-label="Your partner"
     >
       <div className="band-left">
