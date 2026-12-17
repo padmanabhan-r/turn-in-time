@@ -60,12 +60,14 @@ describe("reducer", () => {
     let s = initialState(profile);
     s = reducer(s, { type: "user/spoke", text: "Yes, I'd love to.", at: 2000 });
 
-    // The keysSaved stub returns 0 for now; N4 replaces it.
-    expect(s.lastSaved).toBe(0);
-    expect(s.savedTotal).toBe(0);
+    // No keys pressed: all 14 non-space characters of the reply are saved.
+    expect(s.lastSaved).toBe(14);
+    expect(s.savedTotal).toBe(14);
 
+    // "Yes, why not?" has 11 non-space characters.
     s = reducer(s, { type: "user/spoke", text: "Yes, why not?", at: 3000 });
-    expect(s.savedTotal).toBe(s.lastSaved + 0);
+    expect(s.lastSaved).toBe(11);
+    expect(s.savedTotal).toBe(25);
   });
 
   it("candidate/at sets one slot without disturbing the others", () => {

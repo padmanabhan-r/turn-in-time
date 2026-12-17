@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { History } from "@/components/History";
+import { KeysSaved } from "@/components/KeysSaved";
 import { OnScreenKeys } from "@/components/OnScreenKeys";
 import { QuickPhrases } from "@/components/QuickPhrases";
 import { PartnerPanel } from "@/components/PartnerPanel";
@@ -66,6 +67,7 @@ export default function Home() {
         <aside aria-label="Spoken so far">
           <span className="caps">Spoken so far</span>
           <History />
+          <KeysSaved />
           <details className="profile-details">
             <summary className="caps">Settings</summary>
             <Settings />
