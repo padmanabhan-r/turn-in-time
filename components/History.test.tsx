@@ -40,17 +40,20 @@ describe("History", () => {
     const entries = screen.getAllByRole("listitem");
     expect(entries).toHaveLength(3);
     expect(entries.map((entry) => entry.textContent)).toEqual([
-      "How was physio this morning?",
-      "Tiring, but I walked to the gate.",
-      "Brilliant. Further than last week?",
+      "Sam: How was physio this morning?",
+      "You: Tiring, but I walked to the gate.",
+      "Sam: Brilliant. Further than last week?",
     ]);
 
     const user = screen.getByRole("listitem", { name: "You said" });
     const partners = screen.getAllByRole("listitem", { name: "Sam said" });
     expect(partners).toHaveLength(2);
     expect(user).not.toHaveClass("them");
+    expect(user).toHaveClass("me");
     expect(partners[0]).toHaveClass("them");
     expect(partners[1]).toHaveClass("them");
+    expect(partners[0].querySelector(".h-who")).toHaveTextContent("Sam:");
+    expect(user.querySelector(".h-who")).toHaveTextContent("You:");
   });
 
   it("shows a quiet empty note before anything is said", () => {

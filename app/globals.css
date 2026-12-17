@@ -547,8 +547,6 @@ ol {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: var(--hairline) solid var(--rule);
 }
 
 .demo-note {
@@ -561,52 +559,130 @@ ol {
   cursor: default;
 }
 
-/* Spoken column */
+/* Spoken column: each section is its own block, marked off by a strong
+   hairline and an ink heading, so titles and conversation lines never blur. */
 aside {
   border-left: var(--hairline) solid var(--rule);
-  padding: 24px 28px;
+  padding: 20px 24px 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
 }
 
-aside > .caps {
-  color: var(--ink-muted);
+.panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 2px solid var(--ink);
+  padding-top: 10px;
+}
+
+.panel-title {
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+details.panel {
+  display: block;
+}
+
+details.panel > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: var(--hit-min);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+details.panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.panel > summary:hover {
+  color: var(--stock);
+}
+
+.disclosure-indicator {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+details[open] > summary .disclosure-indicator {
+  transform: rotate(-135deg);
 }
 
 .history {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  overflow: auto;
-  min-height: 0;
-  flex: 1 1 auto;
+  gap: 12px;
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: none;
 }
 
 .h {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: var(--hairline) solid var(--rule);
 }
 
-.h small {
-  font-size: 13px;
-  color: var(--ink-muted);
+.h:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .h p {
   font-size: var(--history-size);
   line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.h-who {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.h.me .h-who {
+  color: var(--ink);
+}
+
+/* The partner's lines sit on sunk paper in muted ink; the user's stay in ink
+   on the plain column. Both name the speaker, so it reads as a conversation. */
+.h.them {
+  background: var(--paper-sunk);
+  padding: 8px 10px;
+  border-bottom: 0;
+  border-radius: var(--radius-key);
 }
 
 .h.them p {
   color: var(--ink-muted);
   font-size: 1rem;
+}
+
+.h.them .h-who {
+  color: var(--ink-muted);
 }
 
 .h.new {
@@ -624,8 +700,7 @@ aside > .caps {
   grid-template-columns: minmax(0, 1fr) 132px;
   align-items: center;
   gap: 8px 12px;
-  padding-top: 12px;
-  border-top: var(--hairline) solid var(--rule);
+  padding-top: 4px;
 }
 
 .settings .caps {
@@ -713,24 +788,11 @@ aside > .caps {
 }
 
 /* Profile editor, tucked into a disclosure in the spoken column */
-.profile-details {
-  border-top: var(--hairline) solid var(--rule);
-  padding-top: 12px;
-}
-
-.profile-details summary {
-  color: var(--ink-muted);
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-
 .profile-editor {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: 10px;
+  padding-top: 4px;
 }
 
 .profile-notice,
@@ -832,7 +894,10 @@ aside > .caps {
 }
 
 .status-wrap {
+  flex: none;
   margin-top: auto;
+  padding-top: 12px;
+  border-top: var(--hairline) solid var(--rule);
 }
 
 .status {
