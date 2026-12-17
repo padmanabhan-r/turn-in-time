@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Turn In Time
 
-## Getting Started
+Some people speak through a typing device, after ALS, a stroke or with cerebral palsy. They usually know exactly
+what they want to say. By the time they've typed it, the conversation has moved on.
 
-First, run the development server:
+Turn In Time listens to the person you're talking with. You type the first letter of each word, and it offers whole
+replies in your own phrasing. One tap speaks the one you meant.
+
+*Being built for the Fireworks Ultra-fast Buildathon. Screenshots, a live link and the full story are coming.*
+
+## What works today
+
+- **Your partner, large and clear.** In Chrome or Edge, the app listens to the person across the table and shows
+  their words big enough to read at arm's length. If the microphone is off, they can type instead.
+- **Your voice, your pace.** A chosen reply is spoken in the voice and at the speed you pick. Everything said, by
+  both of you, stays in a running history.
+- **A profile that stays yours.** Your name, a few facts, your style and your favourite phrases are kept in this
+  browser only. Export them to a file, and bring them back on another device.
+
+The reply suggestions themselves are being wired in now.
+
+## Run it yourself
+
+You need Node.js 22 or later.
 
 ```bash
+git clone https://github.com/padmanabhan-r/turn-in-time.git
+cd turn-in-time
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in Chrome or Edge, so the microphone works. `npm test` runs the tests.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+When the replies are live, they'll need a Fireworks API key in `.env.local` as `FIREWORKS_API_KEY`. The key stays on
+the server and never reaches the page.
