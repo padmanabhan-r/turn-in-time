@@ -377,9 +377,10 @@ main {
   content: "·";
   position: absolute;
   left: 50%;
-  top: 54%;
+  /* Centred on the cap height, measured up from the baseline. */
+  top: calc(var(--monogram-size) * -0.36);
   transform: translate(-50%, -50%);
-  font-size: 0.22em;
+  font-size: 0.18em;
   line-height: 1;
   color: var(--ink-muted);
 }
@@ -949,7 +950,7 @@ details[open] > summary .disclosure-indicator {
 
 .keyset {
   display: grid;
-  grid-template-columns: repeat(4, 1fr) 1.3fr 1fr;
+  grid-template-columns: repeat(4, 1fr) 1.3fr 1.15fr;
 }
 
 .keys-row {
@@ -958,11 +959,30 @@ details[open] > summary .disclosure-indicator {
   min-width: 0;
 }
 
-/* An opened group has its letters plus Back, Space and Delete, sharing the
-   strip evenly whatever the letter count. */
+/* An opened group has its letters plus Back, Space and Delete. It takes the
+   whole strip so every key keeps a large target, and the word keys get a
+   little more room than the single letters. */
+.keys-row:has(.keyset.letters) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.keys-row:has(.keyset.letters) .quickset {
+  display: none;
+}
+
 .keyset.letters {
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
+  min-width: 0;
+}
+
+.keyset.letters button {
+  flex: 1 1 0;
+}
+
+.keyset.letters button:nth-last-child(-n + 3) {
+  flex-grow: 1.35;
+  font-size: 22px;
+  letter-spacing: 0.06em;
 }
 
 .keys button {
@@ -1045,6 +1065,11 @@ details[open] > summary .disclosure-indicator {
     letter-spacing: 0.04em;
   }
 
+  .keyset.letters button:nth-last-child(-n + 3) {
+    font-size: 17px;
+    letter-spacing: 0.04em;
+  }
+
   .keys .quickset button {
     font-size: 12.5px;
     padding: 4px 5px;
@@ -1096,8 +1121,13 @@ details[open] > summary .disclosure-indicator {
   }
 
   .keyset.letters {
+    display: grid;
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .keyset.letters button {
+    flex: initial;
   }
 
   .keys-row {
@@ -1125,6 +1155,11 @@ details[open] > summary .disclosure-indicator {
     font-size: 20px;
     letter-spacing: 0.06em;
     border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .keyset.letters button:nth-last-child(-n + 3) {
+    font-size: 18px;
+    letter-spacing: 0.06em;
   }
 
   .keys .speak {
