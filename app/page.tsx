@@ -54,7 +54,13 @@ export default function Home() {
         <section className="turn" aria-label="Your reply">
           <div className="typed">
             <span className="caps">You typed</span>
-            <span className="mono" aria-label="Nothing typed yet" />
+            <span
+              className="mono"
+              aria-label={state.typed ? `You typed ${state.typed}` : "Nothing typed yet"}
+            >
+              {state.typed}
+            </span>
+            <span className="caret" aria-hidden="true" />
           </div>
           <ol aria-label="Replies">
             {SKELETON_WIDTHS.map((width, i) => (
