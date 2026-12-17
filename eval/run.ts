@@ -1,19 +1,21 @@
-// Accuracy check for reply suggestions. Reads eval/cases.json, asks the reply
-// model for each case twice — with the partner line and without it — and
-// reports top-1 and top-5 hit rates and median time to first token.
+// Accuracy check through the running app's real path: for each case it calls
+// /api/recall with the demo persona's phrase bank (as the app does on a
+// partner line), then /api/suggest with the recalled phrases, and measures
+// top-1 and top-5 hit rates, time to first reply and keys saved.
 //
-// Usage: npx tsx eval/run.ts
-// The key is read from FIREWORKS_API_KEY or .env.local and never printed.
+// Usage: EVAL_BASE_URL=http://localhost:3000 npx tsx eval/run.ts
+// Writes eval/results.md. The key is never read here — the running app holds
+// it server-side.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { buildMessages } from "../lib/suggest/prompt";
-import type { SuggestRequest } from "../lib/contract";
+import type { RecallResponse, SuggestEvent, SuggestRequest } from "../lib/contract";
+import { REPLY_MODEL, RERANK_MODEL } from "../lib/fireworks";
+import { keysSaved } from "../lib/keys/keys-saved";
+import { DEMO_PROFILE } from "../lib/profile/demo-persona";
 
-const ENDPOINT = "https://api.fireworks.ai/inference/v1/chat/completions";
-const MODEL = "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast";
-const MAX_TOKENS = 200;
-const TEMPERATURE = 0.4;
+const BASE = process.env.EVAL_BASE_URL ?? "http://localhost:3000";
+const RECENT_TURNS = 6;
 
 type EvalCase = {
   id: string;
@@ -23,38 +25,12 @@ type EvalCase = {
   recent?: SuggestRequest["recent"];
 };
 
-const EVAL_PROFILE: SuggestRequest["profile"] = {
-  name: "Meera",
-  facts: ["Granddaughter Anu is learning the violin", "Follows the Kerala Blasters"],
-  style: "Short, dry humour, says 'brilliant' a lot",
-};
-
-function loadKey(): string {
-  if (process.env.FIREWORKS_API_KEY) return process.env.FIREWORKS_API_KEY.trim();
-  const raw = readFileSync(resolve(process.cwd(), ".env.local"), "utf8");
-  const match = raw.match(/^FIREWORKS_API_KEY=(.*)$/m);
-  if (!match || !match[1].trim()) {
-    throw new Error("FIREWORKS_API_KEY is not set in the environment or .env.local");
-  }
-  return match[1].trim();
-}
-
 export function normalise(text: string): string {
   return text
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function cleanLine(line: string): string | null {
-  let text = line.trim();
-  text = text.replace(/^(?:reply\s*\d*\s*:)\s*/i, "");
-  text = text.replace(/^(?:\d+[.)]|[-*•])\s*/, "");
-  text = text.replace(/^["'“”]+|["'“”]+$/g, "");
-  text = text.replace(/^[-*]+\s*/, "");
-  text = text.trim();
-  return text ? text : null;
 }
 
 function median(values: number[]): number {
@@ -64,137 +40,171 @@ function median(values: number[]): number {
   return sorted.length % 2 === 0 ? Math.round((sorted[mid - 1] + sorted[mid]) / 2) : sorted[mid];
 }
 
-type CallResult = { candidates: string[]; ttftMs: number; error?: string };
+function percentile(values: number[], p: number): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
+}
 
-async function callModel(
-  key: string,
-  request: SuggestRequest,
-  signal?: AbortSignal,
-): Promise<CallResult> {
-  const started = Date.now();
-  const response = await fetch(ENDPOINT, {
+async function recallFor(caseValue: EvalCase): Promise<string[]> {
+  try {
+    const response = await fetch(`${BASE}/api/recall`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        partner: caseValue.partner,
+        recent: caseValue.recent ?? [],
+        phrases: DEMO_PROFILE.phrases.map(({ id, text }) => ({ id, text })),
+      }),
+    });
+    if (!response.ok) return [];
+    const data = (await response.json()) as RecallResponse;
+    const byId = new Map(DEMO_PROFILE.phrases.map((phrase) => [phrase.id, phrase.text]));
+    return (data.ids ?? [])
+      .map((id) => byId.get(id))
+      .filter((text): text is string => typeof text === "string")
+      .slice(0, 8);
+  } catch {
+    return [];
+  }
+}
+
+type SuggestOutcome = {
+  candidates: string[];
+  msToFirst: number;
+  error?: string;
+};
+
+async function suggestFor(caseValue: EvalCase, recalled: string[]): Promise<SuggestOutcome> {
+  const request: SuggestRequest = {
+    typed: caseValue.typed,
+    partner: caseValue.partner,
+    recent: (caseValue.recent ?? []).slice(-RECENT_TURNS),
+    profile: {
+      name: DEMO_PROFILE.name,
+      facts: DEMO_PROFILE.facts,
+      style: DEMO_PROFILE.style,
+    },
+    recalled,
+  };
+
+  const started = performance.now();
+  const candidates: string[] = [];
+  const response = await fetch(`${BASE}/api/suggest`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: buildMessages(request),
-      max_tokens: MAX_TOKENS,
-      temperature: TEMPERATURE,
-      reasoning_effort: "none",
-      stream: true,
-    }),
-    signal,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
   });
 
   if (!response.ok || !response.body) {
-    const body = await response.text().catch(() => "");
-    return { candidates: [], ttftMs: 0, error: `HTTP ${response.status}: ${body.slice(0, 200)}` };
+    return { candidates: [], msToFirst: 0, error: `HTTP ${response.status}` };
   }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  let text = "";
-  let ttftMs = 0;
+  let msToFirst = 0;
+  let error: string | undefined;
 
-  for (;;) {
+  outer: for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith("data:")) continue;
-      const payload = trimmed.slice(5).trim();
-      if (payload === "[DONE]") continue;
+    let newline = buffer.indexOf("\n");
+    while (newline >= 0) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+      newline = buffer.indexOf("\n");
+      if (!line) continue;
+      let event: SuggestEvent;
       try {
-        const parsed = JSON.parse(payload) as {
-          choices?: { delta?: { content?: string | null } }[];
-        };
-        const delta = parsed.choices?.[0]?.delta?.content;
-        if (delta) {
-          if (ttftMs === 0) ttftMs = Date.now() - started;
-          text += delta;
-        }
+        event = JSON.parse(line) as SuggestEvent;
       } catch {
-        // ignore malformed keep-alive lines
-      }
-    }
-  }
-
-  const seen = new Set<string>();
-  const candidates: string[] = [];
-  for (const raw of text.split("\n")) {
-    const cleaned = cleanLine(raw);
-    if (!cleaned) continue;
-    const norm = normalise(cleaned);
-    if (!norm || seen.has(norm)) continue;
-    seen.add(norm);
-    candidates.push(cleaned);
-    if (candidates.length === 5) break;
-  }
-
-  return { candidates, ttftMs };
-}
-
-type Variant = { label: string; withPartner: boolean };
-
-async function main() {
-  const key = loadKey();
-  const casesPath = resolve(process.cwd(), "eval/cases.json");
-  const cases = JSON.parse(readFileSync(casesPath, "utf8")) as EvalCase[];
-  const variants: Variant[] = [
-    { label: "with partner line", withPartner: true },
-    { label: "without partner line", withPartner: false },
-  ];
-
-  console.log(`Model: ${MODEL}`);
-  console.log(`Cases: ${cases.length}`);
-  console.log(`Settings: max_tokens ${MAX_TOKENS}, temperature ${TEMPERATURE}, reasoning off\n`);
-
-  for (const variant of variants) {
-    let top1 = 0;
-    let top5 = 0;
-    const ttfts: number[] = [];
-    const errors: string[] = [];
-    const misses: string[] = [];
-
-    for (const c of cases) {
-      const request: SuggestRequest = {
-        typed: c.typed,
-        partner: variant.withPartner ? c.partner : "",
-        recent: c.recent ?? [],
-        profile: EVAL_PROFILE,
-        recalled: [],
-      };
-      let result: CallResult;
-      try {
-        result = await callModel(key, request);
-      } catch (error) {
-        result = { candidates: [], ttftMs: 0, error: String(error) };
-      }
-      if (result.error) {
-        errors.push(`${c.id}: ${result.error}`);
         continue;
       }
-      ttfts.push(result.ttftMs);
-      const wanted = normalise(c.intended);
-      const got = result.candidates.map(normalise);
-      if (got[0] === wanted) top1++;
-      if (got.includes(wanted)) top5++;
-      else misses.push(`${c.id} (${c.typed} → wanted "${c.intended}", got "${result.candidates[0] ?? ""}")`);
+      if (event.type === "candidate") {
+        if (msToFirst === 0) msToFirst = Math.round(performance.now() - started);
+        if (!event.text) continue;
+        // the route already caps and dedupes; collect in order
+        if (!candidates.includes(event.text)) candidates.push(event.text);
+      } else if (event.type === "error") {
+        error = event.code;
+        break outer;
+      }
     }
-
-    const n = cases.length - errors.length;
-    console.log(`== ${variant.label} ==`);
-    console.log(`  top-1 hit rate: ${((top1 / cases.length) * 100).toFixed(0)}% (${top1}/${cases.length})`);
-    console.log(`  top-5 hit rate: ${((top5 / cases.length) * 100).toFixed(0)}% (${top5}/${cases.length})`);
-    console.log(`  median time to first token: ${median(ttfts)} ms (${n} calls)`);
-    if (errors.length) console.log(`  errors:\n    ${errors.join("\n    ")}`);
-    if (misses.length) console.log(`  misses (top-5):\n    ${misses.join("\n    ")}`);
-    console.log("");
   }
+
+  return { candidates: candidates.slice(0, 5), msToFirst, error };
+}
+
+async function main() {
+  const casesPath = resolve(process.cwd(), "eval/cases.json");
+  const cases = JSON.parse(readFileSync(casesPath, "utf8")) as EvalCase[];
+
+  let top1 = 0;
+  let top5 = 0;
+  const ttfts: number[] = [];
+  const saved: number[] = [];
+  const failures: string[] = [];
+
+  for (const caseValue of cases) {
+    const recalled = await recallFor(caseValue);
+    const outcome = await suggestFor(caseValue, recalled);
+    if (outcome.error) {
+      failures.push(`${caseValue.id}: ${outcome.error}`);
+      continue;
+    }
+    ttfts.push(outcome.msToFirst);
+
+    const wanted = normalise(caseValue.intended);
+    const got = outcome.candidates.map(normalise);
+    const hitIndex = got.indexOf(wanted);
+    if (hitIndex === 0) top1 += 1;
+    if (hitIndex >= 0) top5 += 1;
+
+    // The reply the user would have spoken: the intended one when it was
+    // offered, otherwise the first candidate. Keys pressed = one per typed
+    // character, letters and spaces alike, as the on-screen keys count them.
+    const spoken = hitIndex >= 0 ? outcome.candidates[hitIndex] : outcome.candidates[0] ?? "";
+    saved.push(keysSaved(spoken, caseValue.typed.length));
+  }
+
+  const date = new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+
+  const initials = cases.filter((c) => c.typed.split(/\s+/).every((t) => t.length === 1)).length;
+  const mixed = cases.length - initials;
+
+  const lines = [
+    "# Reply accuracy check",
+    "",
+    `Run on ${date} IST, against ${BASE} (the app's real /api/recall + /api/suggest path, demo persona, keys held server-side).`,
+    "",
+    "- Reply model: " + REPLY_MODEL,
+    "- Recall model: " + RERANK_MODEL,
+    `- Cases: ${cases.length} (${initials} typed as initials, ${mixed} mixing initials and whole words), temperature 0.4, max_tokens 200, reasoning off`,
+    "",
+    "| Measure | Result |",
+    "|---|---|",
+    `| Top-1 hit rate | ${((top1 / cases.length) * 100).toFixed(0)}% (${top1}/${cases.length}) |`,
+    `| Top-5 hit rate | ${((top5 / cases.length) * 100).toFixed(0)}% (${top5}/${cases.length}) |`,
+    `| Median time to first reply | ${median(ttfts)} ms |`,
+    `| p90 time to first reply | ${percentile(ttfts, 90)} ms |`,
+    `| Mean keys saved per reply | ${(saved.reduce((a, b) => a + b, 0) / Math.max(1, saved.length)).toFixed(1)} |`,
+    "",
+    "A hit means the case's intended reply appears verbatim among the five, after normalising case, spacing and punctuation. Keys saved counts the non-space characters of the spoken reply minus the keys pressed for it (one per typed character).",
+  ];
+  if (failures.length > 0) {
+    lines.push("", `Failed calls (${failures.length}):`, ...failures.map((f) => `- ${f}`));
+  }
+
+  const outPath = resolve(process.cwd(), "eval/results.md");
+  writeFileSync(outPath, `${lines.join("\n")}\n`, "utf8");
+  console.log(lines.join("\n"));
+  console.log(`\nWritten to ${outPath}`);
 }
 
 main().catch((error) => {
