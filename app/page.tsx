@@ -1,9 +1,11 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useCallback, type CSSProperties } from "react";
 import { History } from "@/components/History";
+import { OnScreenKeys } from "@/components/OnScreenKeys";
 import { PartnerPanel } from "@/components/PartnerPanel";
 import { ProfileEditor } from "@/components/ProfileEditor";
+import { ScanController } from "@/components/ScanController";
 import { Settings } from "@/components/Settings";
 import { useSession } from "@/lib/session/SessionProvider";
 import { speak } from "@/lib/speech/speak";
@@ -16,23 +18,24 @@ import { useSettings } from "@/lib/speech/settings";
 
 const SKELETON_WIDTHS = [62, 48, 70, 55, 40];
 
-const KEY_GROUPS = ["A–F", "G–L", "M–R", "S–Z", "Space", "Delete"];
-
 export default function Home() {
   const { state, dispatch } = useSession();
   const { settings } = useSettings();
 
   // The one way a sentence is spoken: say it first, then log the turn.
-  async function choose(text: string) {
-    if (!text.trim()) return;
-    await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
-    dispatch({ type: "user/spoke", text, at: Date.now() });
-  }
+  const choose = useCallback(
+    async (text: string) => {
+      if (!text.trim()) return;
+      await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
+      dispatch({ type: "user/spoke", text, at: Date.now() });
+    },
+    [dispatch, settings.voiceURI, settings.rate],
+  );
 
   const current = state.candidates[0] ?? "";
 
   return (
-    <>
+    <ScanController choose={choose}>
       <PartnerPanel />
 
       <main>
@@ -72,13 +75,7 @@ export default function Home() {
       </main>
 
       <nav className="keys" aria-label="Keys">
-        <div className="keyset">
-          {KEY_GROUPS.map((group) => (
-            <button key={group} type="button">
-              {group}
-            </button>
-          ))}
-        </div>
+        <OnScreenKeys />
         <button
           type="button"
           className="speak"
@@ -88,6 +85,6 @@ export default function Home() {
           {current ? "Speak 1" : "Replies coming"}
         </button>
       </nav>
-    </>
+    </ScanController>
   );
 }

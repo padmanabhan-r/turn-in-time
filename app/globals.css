@@ -483,6 +483,21 @@ aside > .caps {
   cursor: pointer;
 }
 
+.settings input[type="checkbox"] {
+  width: 56px;
+  height: 56px;
+  accent-color: var(--stock);
+  cursor: pointer;
+  justify-self: start;
+}
+
+/* One-switch scanning: the highlight is a static outline when the visitor
+   prefers reduced motion, with no fill or transition. */
+.scan-static,
+.reduced-motion [data-scan="on"] {
+  transition: none !important;
+}
+
 /* Profile editor, tucked into a disclosure in the spoken column */
 .profile-details {
   border-top: var(--hairline) solid var(--rule);
