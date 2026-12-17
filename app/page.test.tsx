@@ -1,0 +1,120 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import Home from "@/app/page";
+import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
+import type { Action } from "@/lib/session/reducer";
+
+class FakeSpeechSynthesisUtterance {
+  text: string;
+  rate = 1;
+  voice: unknown = null;
+  onend: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+
+  constructor(text: string) {
+    this.text = text;
+  }
+}
+
+let currentUtterance: FakeSpeechSynthesisUtterance | null = null;
+
+const fakeSynth = {
+  cancel: () => {},
+  speak: (utterance: FakeSpeechSynthesisUtterance) => {
+    currentUtterance = utterance;
+  },
+  getVoices: () => [] as SpeechSynthesisVoice[],
+  addEventListener: () => {},
+  removeEventListener: () => {},
+};
+
+function Probe() {
+  const { state } = useSession();
+  return (
+    <output data-testid="probe">
+      {JSON.stringify({ turns: state.turns, candidates: state.candidates })}
+    </output>
+  );
+}
+
+function Seed({ actions }: { actions: Action[] }) {
+  const { dispatch } = useSession();
+  return (
+    <button type="button" data-testid="seed" onClick={() => actions.forEach(dispatch)}>
+      seed
+    </button>
+  );
+}
+
+function probeState() {
+  return JSON.parse(screen.getByTestId("probe").textContent ?? "{}") as {
+    turns: { who: string; text: string; at: number }[];
+    candidates: string[];
+  };
+}
+
+beforeEach(() => {
+  currentUtterance = null;
+  (window as unknown as Record<string, unknown>).speechSynthesis = fakeSynth;
+  (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance =
+    FakeSpeechSynthesisUtterance;
+});
+
+afterEach(() => {
+  delete (window as unknown as Record<string, unknown>).speechSynthesis;
+  delete (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance;
+});
+
+describe("choose, in the page", () => {
+  it("dispatches user/spoke after speaking", async () => {
+    render(
+      <SessionProvider>
+        <Home />
+        <Seed
+          actions={[
+            { type: "candidates/set", list: ["Yes, I'd love to.", "Yes, why not?"], source: "live" },
+          ]}
+        />
+        <Probe />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Speak 1" }));
+
+    // The turn is only logged once the sentence has been spoken.
+    expect(currentUtterance?.text).toBe("Yes, I'd love to.");
+    expect(probeState().turns).toHaveLength(0);
+
+    await act(async () => {
+      currentUtterance?.onend?.();
+    });
+
+    const state = probeState();
+    expect(state.turns).toHaveLength(1);
+    expect(state.turns[0]).toMatchObject({ who: "user", text: "Yes, I'd love to." });
+    expect(state.candidates).toEqual([]);
+    expect(screen.getByRole("listitem", { name: "You said" })).toHaveTextContent(
+      "Yes, I'd love to.",
+    );
+  });
+
+  it("the Speak key stays disabled until a first reply exists", () => {
+    render(
+      <SessionProvider>
+        <Home />
+        <Seed actions={[{ type: "candidate/at", index: 0, text: "Yes, I'd love to." }]} />
+        <Probe />
+      </SessionProvider>,
+    );
+
+    expect(screen.getByRole("button", { name: "Replies coming" })).toBeDisabled();
+
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    expect(screen.getByRole("button", { name: "Speak 1" })).toBeEnabled();
+  });
+});

@@ -436,6 +436,53 @@ aside > .caps {
   animation: arrive var(--dur-base) var(--ease-out) both;
 }
 
+.history-empty {
+  font-size: var(--meta-size);
+  color: var(--ink-muted);
+}
+
+/* Voice and rate settings */
+.settings {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 12px;
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.settings .caps {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.rate-value {
+  font-family: var(--font-sentence);
+  font-stretch: 100%;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings select {
+  min-height: var(--hit-min);
+  width: 100%;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: var(--radius-key);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--meta-size);
+}
+
+.settings input[type="range"] {
+  width: 100%;
+  min-height: var(--hit-min);
+  accent-color: var(--stock);
+  cursor: pointer;
+}
+
 .status {
   margin-top: auto;
   display: flex;
