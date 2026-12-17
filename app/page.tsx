@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { DemoMode } from "@/components/DemoMode";
 import { History } from "@/components/History";
 import { KeysSaved } from "@/components/KeysSaved";
 import { OnScreenKeys } from "@/components/OnScreenKeys";
@@ -66,6 +67,7 @@ export default function Home() {
         </section>
 
         <aside aria-label="Spoken so far">
+          <DemoMode />
           <span className="caps">Spoken so far</span>
           <History />
           <KeysSaved />

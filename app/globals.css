@@ -468,6 +468,26 @@ ol {
   }
 }
 
+/* Demo mode: the invitation for a visitor on their own */
+.demo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.demo-note {
+  font-size: var(--meta-size);
+  color: var(--ink-muted);
+}
+
+.demo .profile-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 /* Spoken column */
 aside {
   border-left: var(--hairline) solid var(--rule);
