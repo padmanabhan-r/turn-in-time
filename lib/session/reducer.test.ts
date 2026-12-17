@@ -75,6 +75,29 @@ describe("reducer", () => {
     expect(s.candidates).toEqual(["one", "two", "THREE", "four", "five"]);
   });
 
+  it("user/quick appends the user turn only", () => {
+    let s = initialState(profile);
+    s = reducer(s, { type: "partner/final", text: "Are you coming?", at: 1000 });
+    s = reducer(s, { type: "typed/set", text: "y", countsAsKey: true });
+    s = reducer(s, { type: "candidates/set", list: ["Yes, I'd love to."], source: "live" });
+    const before = s.profile.phrases;
+
+    s = reducer(s, { type: "user/quick", text: "One moment, I'm answering.", at: 2000 });
+
+    expect(s.turns.at(-1)).toEqual({
+      who: "user",
+      text: "One moment, I'm answering.",
+      at: 2000,
+    });
+    expect(s.typed).toBe("y");
+    expect(s.keysPressed).toBe(1);
+    expect(s.candidates).toEqual(["Yes, I'd love to."]);
+    expect(s.candidateSource).toBe("live");
+    expect(s.profile.phrases).toBe(before);
+    expect(s.savedTotal).toBe(0);
+    expect(s.lastSaved).toBe(0);
+  });
+
   it("other actions update their slice of state", () => {
     let s = initialState(profile);
     s = reducer(s, { type: "status/set", status: "loading" });

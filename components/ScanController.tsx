@@ -61,7 +61,7 @@ function itemCount(group: ScanGroup): number {
   }
 }
 
-export type Choose = (text: string, opts?: { countKeysSaved?: boolean }) => void;
+export type Choose = (text: string, opts?: { quick?: boolean }) => void;
 
 export type ScanHighlight = {
   position: ScanPosition | null;
@@ -183,7 +183,7 @@ export function ScanController({
       const text = QUICK_PHRASES[pos.item];
       if (text) {
         setPosition(START);
-        choose(text, { countKeysSaved: false });
+        choose(text, { quick: true });
       }
       return;
     }
