@@ -40,6 +40,12 @@ export function PartnerPanel() {
       <div className="band-left">
         {voiceOff ? (
           <div className="partner-input-wrap">
+            {spoken && (
+              <p className="partner partner-recent" aria-live="polite">
+                <span className="speaker">{PARTNER_NAME}</span>
+                {spoken}
+              </p>
+            )}
             <span className="caps voice-label">Microphone is off</span>
             {!listener.supported && (
               <span className="voice-note">

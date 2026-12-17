@@ -162,6 +162,12 @@ button {
   margin-top: 4px;
 }
 
+.partner-recent {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin-top: 0;
+}
+
 .voice-label::before {
   content: "";
   display: inline-block;

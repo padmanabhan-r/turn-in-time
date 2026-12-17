@@ -112,6 +112,34 @@ describe("useListener", () => {
     expect(recognition.start).toHaveBeenCalledTimes(1);
   });
 
+  it("network error sets an error and does not call start() again", () => {
+    const { result: hook } = renderHook(() => useListener({ onInterim: vi.fn(), onFinal: vi.fn() }));
+
+    act(() => hook.current.start());
+    const recognition = FakeSpeechRecognition.instances[0];
+    act(() => recognition.onerror?.({ error: "network" }));
+
+    expect(hook.current.error).not.toBeNull();
+    expect(hook.current.listening).toBe(false);
+
+    act(() => recognition.onend?.());
+    expect(recognition.start).toHaveBeenCalledTimes(1);
+  });
+
+  it("audio-capture error sets an error and does not call start() again", () => {
+    const { result: hook } = renderHook(() => useListener({ onInterim: vi.fn(), onFinal: vi.fn() }));
+
+    act(() => hook.current.start());
+    const recognition = FakeSpeechRecognition.instances[0];
+    act(() => recognition.onerror?.({ error: "audio-capture" }));
+
+    expect(hook.current.error).not.toBeNull();
+    expect(hook.current.listening).toBe(false);
+
+    act(() => recognition.onend?.());
+    expect(recognition.start).toHaveBeenCalledTimes(1);
+  });
+
   it("no SpeechRecognition → supported false", () => {
     delete (window as unknown as Record<string, unknown>).SpeechRecognition;
     const { result: hook } = renderHook(() => useListener({ onInterim: vi.fn(), onFinal: vi.fn() }));

@@ -82,6 +82,22 @@ describe("PartnerPanel", () => {
     expect(input).toHaveValue("");
   });
 
+  it("keeps the last partner line visible above the typed box after Enter", () => {
+    delete (window as unknown as Record<string, unknown>).SpeechRecognition;
+    renderPanel();
+
+    const input = screen.getByRole("textbox", { name: "What Sam says" });
+    fireEvent.change(input, { target: { value: "Are you coming to dinner Saturday?" } });
+    fireEvent.submit(input.closest("form")!);
+
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    const line = screen.getByText("Are you coming to dinner Saturday?");
+    expect(band).toContainElement(line);
+    expect(line).toHaveClass("partner");
+    // The line sits above the typed box.
+    expect(line.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows interim words in the band and turns a final line into a partner turn", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "Listen to Sam" }));

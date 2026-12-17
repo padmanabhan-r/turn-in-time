@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 // Partner listening through the browser's Web Speech API. Chrome and Edge
 // provide SpeechRecognition; Safari may expose the webkit-prefixed name. When
@@ -55,8 +55,16 @@ function recognitionCtor(): RecognitionCtor | null {
 
 const subscribeNoop = () => () => {};
 
-function isDenied(error: string): boolean {
-  return error === "not-allowed" || error === "service-not-allowed";
+// Permission refused, no usable microphone, or the recognition service could
+// not be reached: in each case the microphone cannot be relied on, so the
+// partner types instead.
+function stopsListening(error: string): boolean {
+  return (
+    error === "not-allowed" ||
+    error === "service-not-allowed" ||
+    error === "audio-capture" ||
+    error === "network"
+  );
 }
 
 export function useListener({ onInterim, onFinal }: ListenerOptions): Listener {
@@ -71,7 +79,10 @@ export function useListener({ onInterim, onFinal }: ListenerOptions): Listener {
   const recognitionRef = useRef<RecognitionLike | null>(null);
   const shouldListenRef = useRef(false);
   const callbacksRef = useRef({ onInterim, onFinal });
-  callbacksRef.current = { onInterim, onFinal };
+
+  useLayoutEffect(() => {
+    callbacksRef.current = { onInterim, onFinal };
+  }, [onInterim, onFinal]);
 
   const getRecognition = useCallback((): RecognitionLike | null => {
     if (recognitionRef.current) return recognitionRef.current;
@@ -100,7 +111,7 @@ export function useListener({ onInterim, onFinal }: ListenerOptions): Listener {
     };
 
     recognition.onerror = (event) => {
-      if (isDenied(event.error)) {
+      if (stopsListening(event.error)) {
         // The browser will end the session too; stop restarting first.
         shouldListenRef.current = false;
         setError("denied");
