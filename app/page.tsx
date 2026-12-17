@@ -1,5 +1,12 @@
+"use client";
+
 import type { CSSProperties } from "react";
+import { History } from "@/components/History";
 import { PartnerPanel } from "@/components/PartnerPanel";
+import { Settings } from "@/components/Settings";
+import { useSession } from "@/lib/session/SessionProvider";
+import { speak } from "@/lib/speech/speak";
+import { useSettings } from "@/lib/speech/settings";
 
 // App shell in the comp's layout: partner band on top, the user's work area
 // (typed field and replies, spoken column aside), and the key strip below.
@@ -11,6 +18,18 @@ const SKELETON_WIDTHS = [62, 48, 70, 55, 40];
 const KEY_GROUPS = ["A–F", "G–L", "M–R", "S–Z", "Space", "Delete"];
 
 export default function Home() {
+  const { state, dispatch } = useSession();
+  const { settings } = useSettings();
+
+  // The one way a sentence is spoken: say it first, then log the turn.
+  async function choose(text: string) {
+    if (!text.trim()) return;
+    await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
+    dispatch({ type: "user/spoke", text, at: Date.now() });
+  }
+
+  const current = state.candidates[0] ?? "";
+
   return (
     <>
       <PartnerPanel />
@@ -36,7 +55,8 @@ export default function Home() {
 
         <aside aria-label="Spoken so far">
           <span className="caps">Spoken so far</span>
-          <div className="history" />
+          <History />
+          <Settings />
           <div className="status" role="status">
             <span className="sdot" aria-hidden="true" />
             <div>
@@ -54,8 +74,13 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <button type="button" className="speak" disabled>
-          Replies coming
+        <button
+          type="button"
+          className="speak"
+          disabled={!current}
+          onClick={() => void choose(current)}
+        >
+          {current ? "Speak 1" : "Replies coming"}
         </button>
       </nav>
     </>

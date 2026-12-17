@@ -8,7 +8,7 @@ import { useListener } from "@/lib/speech/listen";
 // table. The microphone listens for them; when voice input is unavailable or
 // denied, the partner types into the box instead.
 
-const PARTNER_NAME = "Sam";
+export const PARTNER_NAME = "Sam";
 
 export function PartnerPanel() {
   const { state, dispatch } = useSession();
