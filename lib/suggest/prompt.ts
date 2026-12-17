@@ -14,6 +14,7 @@ export function buildMessages(req: SuggestRequest): { role: "system" | "user"; c
     "no numbering, no quotes, no extra words before or after.",
     "Each reply must begin with words whose first letters match the typed letters in order, and use each typed whole word exactly.",
     "Write in the user's own voice and phrasing as the profile and their past phrases describe; use the facts about them where they fit.",
+    "When one of the user's past phrases answers the partner, reuse it word for word.",
     "Keep each reply short enough to say in one breath.",
   ].join(" ");
 

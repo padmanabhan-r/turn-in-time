@@ -1,46 +1,104 @@
-import type { SuggestEvent } from "@/lib/contract";
+import { chatStream, FireworksError, REPLY_MODEL } from "@/lib/fireworks";
+import type { SuggestEvent, SuggestRequest } from "@/lib/contract";
+import { cleanReply, lineSplitter } from "@/lib/suggest/parse";
+import { buildMessages } from "@/lib/suggest/prompt";
 
-// Mock route for the foundation: streams five fixed replies as NDJSON, 80 ms apart,
-// then a done event. The live route replaces this in the suggestions feature.
+// Streams five suggested replies as NDJSON events: a candidate line each time
+// one completes on the model stream, then a done event — or a single error
+// event when the upstream call fails or the model returns nothing usable.
 
-const MOCK_REPLIES = [
-  "Yes, I'd love to.",
-  "Yes, why not?",
-  "Count me in.",
-  "Sorry, I can't make it.",
-  "Let me check and get back to you.",
-] as const;
+const MAX_CANDIDATES = 5;
+const MAX_TOKENS = 200;
 
-const GAP_MS = 80;
+type ErrorCode = Extract<SuggestEvent, { type: "error" }>["code"];
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function isSuggestRequest(value: unknown): value is SuggestRequest {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Partial<SuggestRequest>;
+  if (typeof v.typed !== "string" || typeof v.partner !== "string") return false;
+  if (!Array.isArray(v.recent) || !Array.isArray(v.recalled)) return false;
+  if (!v.recalled.every((phrase) => typeof phrase === "string")) return false;
+  if (typeof v.profile !== "object" || v.profile === null) return false;
+  const profile = v.profile as Partial<SuggestRequest["profile"]>;
+  return (
+    typeof profile.name === "string" &&
+    Array.isArray(profile.facts) &&
+    typeof profile.style === "string"
+  );
 }
 
-function line(event: SuggestEvent): string {
-  return `${JSON.stringify(event)}\n`;
+function mapError(error: unknown): ErrorCode {
+  if (error instanceof FireworksError) {
+    if (error.status === 429) return "rate_limited";
+    if (error.status === 402 || /insufficient|credit|balance/i.test(error.message)) {
+      return "no_credit";
+    }
+    if (error.status === 408 || error.status === 504) return "timeout";
+  }
+  if ((error as { name?: string })?.name === "TimeoutError") return "timeout";
+  return "upstream";
 }
 
 export async function POST(request: Request) {
-  // Read the body so a malformed request still fails cleanly; the mock ignores its content.
-  await request.json().catch(() => null);
+  const body = (await request.json().catch(() => null)) as unknown;
+  if (!isSuggestRequest(body)) {
+    return Response.json({ error: "bad_request" }, { status: 400 });
+  }
 
   const encoder = new TextEncoder();
   const started = Date.now();
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      for (let i = 0; i < MOCK_REPLIES.length; i++) {
-        await sleep(GAP_MS);
-        const event: SuggestEvent = {
-          type: "candidate",
-          index: i as 0 | 1 | 2 | 3 | 4,
-          text: MOCK_REPLIES[i],
+      const send = (event: SuggestEvent) => {
+        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      };
+      try {
+        const splitter = lineSplitter();
+        const seen = new Set<string>();
+        let count = 0;
+
+        const accept = (line: string) => {
+          if (count >= MAX_CANDIDATES) return;
+          const reply = cleanReply(line);
+          if (!reply) return;
+          const key = reply.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          send({ type: "candidate", index: count as 0 | 1 | 2 | 3 | 4, text: reply });
+          count += 1;
         };
-        controller.enqueue(encoder.encode(line(event)));
+
+        for await (const delta of chatStream(buildMessages(body), {
+          model: REPLY_MODEL,
+          maxTokens: MAX_TOKENS,
+          signal: request.signal,
+        })) {
+          for (const line of splitter(delta)) accept(line);
+          if (count >= MAX_CANDIDATES) break;
+        }
+        if (count < MAX_CANDIDATES) {
+          for (const line of splitter("\n")) accept(line);
+        }
+
+        if (count > 0) {
+          send({ type: "done", ms: Date.now() - started, source: "live" });
+        } else {
+          send({ type: "error", code: "upstream" });
+        }
+      } catch (error) {
+        try {
+          send({ type: "error", code: mapError(error) });
+        } catch {
+          // the client is already gone
+        }
+      } finally {
+        try {
+          controller.close();
+        } catch {
+          // already closed
+        }
       }
-      controller.enqueue(encoder.encode(line({ type: "done", ms: Date.now() - started, source: "live" })));
-      controller.close();
     },
   });
 

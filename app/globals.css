@@ -263,6 +263,7 @@ main {
 }
 
 .typed {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 28px;
@@ -273,6 +274,32 @@ main {
 .typed .caps {
   color: var(--ink-muted);
   white-space: nowrap;
+}
+
+/* The typing surface: a focusable input laid invisibly over the whole typed
+   row, so tapping the monogram focuses it and a physical keyboard writes
+   straight in. inputmode="none" keeps a system keyboard off the screen. */
+.typed-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: transparent;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px;
+}
+
+.typed-input:focus {
+  outline: none;
+}
+
+.typed:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .mono {
@@ -324,6 +351,37 @@ ol {
 
 .row:hover {
   background: var(--scan-fill);
+}
+
+/* A reply row and its edit button share the row's width; the row itself
+   stays one full-width target. */
+.row-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.row-wrap .row {
+  border-bottom: 0;
+}
+
+.row-edit {
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  border-left: var(--hairline) solid var(--rule);
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.row-edit:hover {
+  background: var(--paper-sunk);
 }
 
 .key {
