@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PartnerPanel } from "@/components/PartnerPanel";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
+import type { Action } from "@/lib/session/reducer";
 
 type ResultLike = { isFinal: boolean; 0: { transcript: string } };
 
@@ -28,6 +29,15 @@ function Probe() {
     <output data-testid="probe">
       {JSON.stringify({ turns: state.turns, interim: state.partnerInterim })}
     </output>
+  );
+}
+
+function Seed({ actions }: { actions: Action[] }) {
+  const { dispatch } = useSession();
+  return (
+    <button type="button" data-testid="seed" onClick={() => actions.forEach(dispatch)}>
+      seed
+    </button>
   );
 }
 
@@ -133,5 +143,88 @@ describe("PartnerPanel", () => {
 
     expect(screen.getByText("Microphone is off")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "What Sam says" })).toBeInTheDocument();
+  });
+
+  it("typing one key shows '<profile name> is replying…' in the partner band", async () => {
+    render(
+      <SessionProvider>
+        <Seed
+          actions={[
+            { type: "partner/final", text: "Are you coming to dinner Saturday?", at: 1000 },
+            { type: "typed/set", text: "y", countsAsKey: true },
+          ]}
+        />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+
+    expect(await screen.findByText("Meera is replying…")).toBeInTheDocument();
+  });
+
+  it("the band never shows the typed text or a draft", async () => {
+    render(
+      <SessionProvider>
+        <Seed
+          actions={[
+            { type: "partner/final", text: "Are you coming to dinner Saturday?", at: 1000 },
+            { type: "typed/set", text: "y i l", countsAsKey: true },
+            { type: "candidates/set", list: ["Yes, I'd love to.", "Yes, why not?"], source: "live" },
+          ]}
+        />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+
+    await screen.findByText("Meera is replying…");
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    expect(band.textContent).not.toContain("y i l");
+    expect(band.textContent).not.toContain("Yes, I'd love to.");
+    expect(band.textContent).not.toContain("Yes, why not?");
+  });
+
+  it("speaking a reply removes the replying line", () => {
+    render(
+      <SessionProvider>
+        <Seed
+          actions={[
+            { type: "partner/final", text: "Are you coming to dinner Saturday?", at: 1000 },
+            { type: "typed/set", text: "y", countsAsKey: true },
+            { type: "user/spoke", text: "Yes, I'd love to.", at: 2000 },
+          ]}
+        />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+
+    expect(screen.queryByText(/is replying…$/)).not.toBeInTheDocument();
+  });
+
+  it("clearing the field removes the replying line", () => {
+    render(
+      <SessionProvider>
+        <Seed
+          actions={[
+            { type: "partner/final", text: "Are you coming to dinner Saturday?", at: 1000 },
+            { type: "typed/set", text: "y", countsAsKey: true },
+            { type: "typed/set", text: "", countsAsKey: false },
+          ]}
+        />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+
+    expect(screen.queryByText(/is replying…$/)).not.toBeInTheDocument();
   });
 });

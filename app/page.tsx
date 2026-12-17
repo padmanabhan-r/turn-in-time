@@ -3,6 +3,7 @@
 import { useCallback, type CSSProperties } from "react";
 import { History } from "@/components/History";
 import { OnScreenKeys } from "@/components/OnScreenKeys";
+import { QuickPhrases } from "@/components/QuickPhrases";
 import { PartnerPanel } from "@/components/PartnerPanel";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import { ScanController } from "@/components/ScanController";
@@ -24,10 +25,10 @@ export default function Home() {
 
   // The one way a sentence is spoken: say it first, then log the turn.
   const choose = useCallback(
-    async (text: string) => {
+    async (text: string, opts?: { countKeysSaved?: boolean }) => {
       if (!text.trim()) return;
       await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
-      dispatch({ type: "user/spoke", text, at: Date.now() });
+      dispatch({ type: "user/spoke", text, at: Date.now(), countKeysSaved: opts?.countKeysSaved });
     },
     [dispatch, settings.voiceURI, settings.rate],
   );
@@ -75,7 +76,10 @@ export default function Home() {
       </main>
 
       <nav className="keys" aria-label="Keys">
-        <OnScreenKeys />
+        <div className="keys-row">
+          <QuickPhrases choose={choose} />
+          <OnScreenKeys />
+        </div>
         <button
           type="button"
           className="speak"

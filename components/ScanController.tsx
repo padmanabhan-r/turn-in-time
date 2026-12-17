@@ -17,19 +17,26 @@ import {
   SPACE_GROUP_ID,
 } from "@/lib/input/key-groups";
 import { appendLetter, appendSpace, deleteLast } from "@/lib/input/typing";
+import { QUICK_GROUP_ID, QUICK_PHRASES } from "@/lib/input/quick-phrases";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useInputSettings } from "@/lib/settings/input";
 
-// One-switch scanning: a highlight steps through the reply rows and the key
-// groups at the user's pace. Space (or the timer) advances, Enter selects.
-// With scanning off, number keys 1–6 choose a reply directly.
+// One-switch scanning: a highlight steps through the reply rows, the quick
+// phrases and the key groups at the user's pace. Space (or the timer)
+// advances, Enter selects. With scanning off, number keys 1–6 choose a reply
+// directly.
 
 export type ScanPosition = { level: "group" | "item"; groupId: string; item: number };
 
-type ScanGroup = { id: string; kind: "replies" | "letters" | "space" | "delete"; letters: string[] };
+type ScanGroup = {
+  id: string;
+  kind: "replies" | "quick" | "letters" | "space" | "delete";
+  letters: string[];
+};
 
 export const SCAN_GROUPS: ScanGroup[] = [
   { id: REPLIES_GROUP_ID, kind: "replies", letters: [] },
+  { id: QUICK_GROUP_ID, kind: "quick", letters: [] },
   ...KEY_GROUPS.map((group) => ({
     id: group.id,
     kind: "letters" as const,
@@ -45,12 +52,16 @@ function itemCount(group: ScanGroup): number {
   switch (group.kind) {
     case "replies":
       return 6; // five replies and "Say exactly what I typed"
+    case "quick":
+      return QUICK_PHRASES.length;
     case "letters":
       return group.letters.length + 1; // the letters and Back
     default:
       return 1;
   }
 }
+
+export type Choose = (text: string, opts?: { countKeysSaved?: boolean }) => void;
 
 export type ScanHighlight = {
   position: ScanPosition | null;
@@ -101,7 +112,7 @@ export function ScanController({
   choose,
   children,
 }: {
-  choose: (text: string) => void;
+  choose: Choose;
   children: ReactNode;
 }) {
   const { state, dispatch } = useSession();
@@ -165,6 +176,14 @@ export function ScanController({
       if (text) {
         setPosition(START);
         choose(text);
+      }
+      return;
+    }
+    if (group.kind === "quick") {
+      const text = QUICK_PHRASES[pos.item];
+      if (text) {
+        setPosition(START);
+        choose(text, { countKeysSaved: false });
       }
       return;
     }

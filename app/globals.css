@@ -118,6 +118,11 @@ button {
   color: var(--on-stock-muted);
 }
 
+.replying {
+  color: var(--on-stock-muted);
+  margin-top: 8px;
+}
+
 .band-left {
   min-width: 0;
 }
@@ -670,6 +675,31 @@ aside > .caps {
   grid-template-columns: repeat(4, 1fr) 1.3fr 1fr;
 }
 
+.keys-row {
+  display: grid;
+  grid-template-columns: minmax(220px, auto) minmax(0, 1fr);
+  min-width: 0;
+}
+
+/* Quick phrases: sentences, so Atkinson, one tap each, before the letter groups */
+.quickset {
+  display: flex;
+  min-width: 0;
+}
+
+.quickset button {
+  flex: 1 1 auto;
+  min-width: 88px;
+  padding: 0 12px;
+  font-family: var(--font-sentence);
+  font-stretch: 100%;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .keyset.letters {
   grid-template-columns: repeat(6, 1fr) 1.2fr;
 }
@@ -767,6 +797,21 @@ aside > .caps {
   .keyset {
     grid-template-columns: repeat(4, 1fr);
     grid-auto-rows: 60px;
+  }
+
+  .keys-row {
+    grid-template-columns: 1fr;
+  }
+
+  .quickset {
+    overflow-x: auto;
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .quickset button {
+    flex: 0 0 auto;
+    min-height: 60px;
+    border-bottom: 0;
   }
 
   .keyset button:nth-child(5),
