@@ -1,0 +1,124 @@
+import type { Profile, Status, Turn } from "@/lib/contract";
+import { keysSaved } from "@/lib/keys/keys-saved";
+
+// Conversation state for the whole screen. Shared by both builders:
+// every feature reads this state and dispatches to it.
+
+export type SessionState = {
+  profile: Profile;
+  turns: Turn[];
+  partnerInterim: string;
+  typed: string;
+  keysPressed: number;
+  candidates: string[];
+  candidateSource: "live" | "fallback" | "none";
+  status: Status;
+  recalled: string[];
+  savedTotal: number;
+  lastSaved: number;
+};
+
+export type Action =
+  | { type: "profile/set"; profile: Profile }
+  | { type: "partner/interim"; text: string }
+  | { type: "partner/final"; text: string; at: number }
+  | { type: "typed/set"; text: string; countsAsKey: boolean }
+  | { type: "candidates/set"; list: string[]; source: "live" | "fallback" }
+  | { type: "candidate/at"; index: number; text: string }
+  | { type: "recall/set"; phrases: string[] }
+  | { type: "status/set"; status: Status }
+  | { type: "user/spoke"; text: string; at: number };
+
+export function initialState(profile: Profile): SessionState {
+  return {
+    profile,
+    turns: [],
+    partnerInterim: "",
+    typed: "",
+    keysPressed: 0,
+    candidates: [],
+    candidateSource: "none",
+    status: "idle",
+    recalled: [],
+    savedTotal: 0,
+    lastSaved: 0,
+  };
+}
+
+function phraseId(text: string): string {
+  const slug = text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `p-${slug || "phrase"}`;
+}
+
+function addPhrase(phrases: Profile["phrases"], text: string): Profile["phrases"] {
+  const existing = phrases.find((p) => p.text === text);
+  if (existing) {
+    return phrases.map((p) => (p === existing ? { ...p, uses: p.uses + 1 } : p));
+  }
+  return [...phrases, { id: phraseId(text), text, uses: 1 }];
+}
+
+export function reducer(s: SessionState, a: Action): SessionState {
+  switch (a.type) {
+    case "profile/set":
+      return { ...s, profile: a.profile };
+
+    case "partner/interim":
+      return { ...s, partnerInterim: a.text };
+
+    case "partner/final": {
+      const text = a.text.trim();
+      if (!text) return { ...s, partnerInterim: "" };
+      return {
+        ...s,
+        partnerInterim: "",
+        turns: [...s.turns, { who: "partner", text, at: a.at }],
+      };
+    }
+
+    case "typed/set":
+      return {
+        ...s,
+        typed: a.text,
+        keysPressed: s.keysPressed + (a.countsAsKey ? 1 : 0),
+      };
+
+    case "candidates/set":
+      return { ...s, candidates: a.list, candidateSource: a.source };
+
+    case "candidate/at": {
+      if (a.index < 0 || a.index > 4) return s;
+      const candidates = [...s.candidates];
+      while (candidates.length <= a.index) candidates.push("");
+      candidates[a.index] = a.text;
+      return { ...s, candidates };
+    }
+
+    case "recall/set":
+      return { ...s, recalled: a.phrases };
+
+    case "status/set":
+      return { ...s, status: a.status };
+
+    case "user/spoke": {
+      const saved = keysSaved(a.text, s.keysPressed);
+      return {
+        ...s,
+        turns: [...s.turns, { who: "user", text: a.text, at: a.at }],
+        typed: "",
+        keysPressed: 0,
+        candidates: [],
+        candidateSource: "none",
+        profile: { ...s.profile, phrases: addPhrase(s.profile.phrases, a.text) },
+        savedTotal: s.savedTotal + saved,
+        lastSaved: saved,
+      };
+    }
+
+    default:
+      return s;
+  }
+}
