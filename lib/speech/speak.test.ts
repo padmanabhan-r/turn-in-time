@@ -92,4 +92,32 @@ describe("speak", () => {
     delete (window as unknown as Record<string, unknown>).speechSynthesis;
     await expect(speak("Anything", { rate: 1 })).resolves.toBeUndefined();
   });
+
+  it("resolves after a timeout when onend never fires", async () => {
+    vi.useFakeTimers();
+    try {
+      const silentSynth = {
+        cancel: vi.fn(),
+        speak: vi.fn(), // never fires onend, as Chrome sometimes does not
+        getVoices: vi.fn(() => []),
+      };
+      (window as unknown as Record<string, unknown>).speechSynthesis = silentSynth;
+
+      const text = "Yes, I'd love to.";
+      const timeout = 1000 + 90 * text.length;
+      let resolved = false;
+      const done = speak(text, { rate: 1 }).then(() => {
+        resolved = true;
+      });
+
+      await vi.advanceTimersByTimeAsync(timeout - 1);
+      expect(resolved).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(resolved).toBe(true);
+      await expect(done).resolves.toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
