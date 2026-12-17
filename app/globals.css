@@ -503,6 +503,43 @@ aside > .caps {
   transition: none !important;
 }
 
+/* Dwell selection: an underline fills while the pointer rests on a target.
+   No copper — the stock colour carries it, and reduced motion gets a static
+   underline instead of the fill. */
+[data-dwell].dwelling {
+  position: relative;
+}
+
+[data-dwell].dwelling::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--stock);
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: dwell-fill var(--dwell-ms, 1000ms) linear forwards;
+}
+
+.keys .speak.dwelling::after {
+  background: var(--on-stock);
+}
+
+@keyframes dwell-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+[data-dwell].dwelling.dwell-static::after,
+.reduced-motion [data-dwell].dwelling::after {
+  animation: none;
+  transform: scaleX(1);
+  opacity: 0.45;
+}
+
 /* Profile editor, tucked into a disclosure in the spoken column */
 .profile-details {
   border-top: var(--hairline) solid var(--rule);

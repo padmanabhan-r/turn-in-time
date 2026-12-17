@@ -53,6 +53,7 @@ export function OnScreenKeys() {
             type="button"
             className={scan.itemClass(openGroup.id, index)}
             data-scan={scan.itemOn(openGroup.id, index)}
+            data-dwell
             onClick={() => typeLetter(letter)}
           >
             {letter}
@@ -62,6 +63,7 @@ export function OnScreenKeys() {
           type="button"
           className={scan.itemClass(openGroup.id, openGroup.letters.length)}
           data-scan={scan.itemOn(openGroup.id, openGroup.letters.length)}
+          data-dwell
           onClick={() => setOpenId(null)}
         >
           Back
@@ -78,6 +80,7 @@ export function OnScreenKeys() {
           type="button"
           className={scan.groupClass(group.id)}
           data-scan={scan.groupOn(group.id)}
+          data-dwell
           onClick={() => setOpenId(group.id)}
         >
           {group.label}
@@ -87,6 +90,7 @@ export function OnScreenKeys() {
         type="button"
         className={scan.groupClass(SPACE_GROUP_ID)}
         data-scan={scan.groupOn(SPACE_GROUP_ID)}
+        data-dwell
         onClick={typeSpace}
       >
         Space
@@ -95,6 +99,7 @@ export function OnScreenKeys() {
         type="button"
         className={scan.groupClass(DELETE_GROUP_ID)}
         data-scan={scan.groupOn(DELETE_GROUP_ID)}
+        data-dwell
         onClick={typeDelete}
       >
         Delete

@@ -30,6 +30,7 @@ export function QuickPhrases({
           type="button"
           className={scan.itemClass(QUICK_GROUP_ID, index)}
           data-scan={scan.itemOn(QUICK_GROUP_ID, index)}
+          data-dwell
           onClick={() => choose(phrase, { countKeysSaved: false })}
         >
           {phrase}

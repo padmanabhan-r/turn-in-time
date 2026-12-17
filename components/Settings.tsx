@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { MAX_SCAN_MS, MIN_SCAN_MS, useInputSettings } from "@/lib/settings/input";
+import {
+  MAX_DWELL_MS,
+  MAX_SCAN_MS,
+  MIN_DWELL_MS,
+  MIN_SCAN_MS,
+  useInputSettings,
+} from "@/lib/settings/input";
 import { MAX_RATE, MIN_RATE } from "@/lib/speech/speak";
 import { useSettings } from "@/lib/speech/settings";
 
@@ -17,6 +23,8 @@ export function Settings() {
   const rateId = useId();
   const scanId = useId();
   const scanStepId = useId();
+  const dwellId = useId();
+  const dwellTimeId = useId();
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
@@ -82,6 +90,32 @@ export function Settings() {
         value={input.scanMs / 1000}
         onChange={(event) =>
           updateInput({ ...input, scanMs: Math.round(Number(event.target.value) * 1000) })
+        }
+      />
+
+      <label className="caps" htmlFor={dwellId}>
+        Hover to select
+      </label>
+      <input
+        id={dwellId}
+        type="checkbox"
+        checked={input.dwell}
+        onChange={(event) => updateInput({ ...input, dwell: event.target.checked })}
+      />
+
+      <label className="caps" htmlFor={dwellTimeId}>
+        Dwell time <span className="rate-value">{(input.dwellMs / 1000).toFixed(1)}s</span>
+      </label>
+      <input
+        id={dwellTimeId}
+        type="range"
+        aria-label="Dwell time seconds"
+        min={MIN_DWELL_MS / 1000}
+        max={MAX_DWELL_MS / 1000}
+        step={0.1}
+        value={input.dwellMs / 1000}
+        onChange={(event) =>
+          updateInput({ ...input, dwellMs: Math.round(Number(event.target.value) * 1000) })
         }
       />
     </section>

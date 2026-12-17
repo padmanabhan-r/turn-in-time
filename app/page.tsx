@@ -8,6 +8,8 @@ import { PartnerPanel } from "@/components/PartnerPanel";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import { ScanController } from "@/components/ScanController";
 import { Settings } from "@/components/Settings";
+import { useDwell } from "@/lib/input/dwell";
+import { useInputSettings } from "@/lib/settings/input";
 import { useSession } from "@/lib/session/SessionProvider";
 import { speak } from "@/lib/speech/speak";
 import { useSettings } from "@/lib/speech/settings";
@@ -22,6 +24,10 @@ const SKELETON_WIDTHS = [62, 48, 70, 55, 40];
 export default function Home() {
   const { state, dispatch } = useSession();
   const { settings } = useSettings();
+  const { settings: input } = useInputSettings();
+
+  // Resting the pointer on a key or reply presses it, when enabled.
+  useDwell({ enabled: input.dwell, ms: input.dwellMs });
 
   // The one way a sentence is spoken: say it first, then log the turn.
   const choose = useCallback(
@@ -83,6 +89,7 @@ export default function Home() {
         <button
           type="button"
           className="speak"
+          data-dwell
           disabled={!current}
           onClick={() => void choose(current)}
         >
