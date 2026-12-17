@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { isReplying } from "@/lib/input/quick-phrases";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useInputSettings } from "@/lib/settings/input";
@@ -27,6 +27,16 @@ export function PartnerPanel() {
   const interim = state.partnerInterim;
   const voiceOff = !listener.supported || listener.error !== null;
 
+  // The band grows to a sensible maximum, then the text scrolls inside it.
+  // Keep the newest words in view whenever the partner speaks.
+  const viewportRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    // Flipped text is rotated 180 degrees, so its newest words sit at the top.
+    viewport.scrollTop = input.flip ? 0 : viewport.scrollHeight;
+  }, [spoken, interim, input.flip, voiceOff]);
+
   function handleTypedSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = draft.trim();
@@ -44,10 +54,12 @@ export function PartnerPanel() {
         {voiceOff ? (
           <div className="partner-input-wrap">
             {spoken && (
-              <p className="partner partner-recent" aria-live="polite">
-                <span className="speaker">{PARTNER_NAME}</span>
-                {spoken}
-              </p>
+              <div className="partner-viewport" ref={viewportRef}>
+                <p className="partner partner-recent" aria-live="polite">
+                  <span className="speaker">{PARTNER_NAME}</span>
+                  {spoken}
+                </p>
+              </div>
             )}
             <span className="caps voice-label">Microphone is off</span>
             {!listener.supported && (
@@ -70,6 +82,7 @@ export function PartnerPanel() {
           </div>
         ) : (
           <div className="partner-row">
+            <div className="partner-viewport" ref={viewportRef}>
             <p className="partner" aria-live="polite">
               <span className="speaker">
                 {listener.listening && <span className="dot" aria-hidden="true" />}
@@ -82,6 +95,7 @@ export function PartnerPanel() {
                 <span className="interim">What your partner says will appear here.</span>
               )}
             </p>
+            </div>
             <button
               type="button"
               className="mic"

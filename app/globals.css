@@ -22,7 +22,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sentence);
   display: grid;
-  grid-template-rows: var(--band-height) minmax(0, 1fr) var(--keys-height);
+  grid-template-rows: minmax(var(--band-height), auto) minmax(0, 1fr) var(--keys-height);
 }
 
 ::selection {
@@ -80,7 +80,9 @@ button {
   color: var(--on-stock);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: var(--gutter);
+  min-height: var(--band-height);
   padding: 28px var(--gutter) 30px;
   border-bottom: 6px solid var(--copper-display);
 }
@@ -125,6 +127,25 @@ button {
   max-width: 32ch;
   letter-spacing: -0.01em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The partner's words grow the band up to a maximum height, then scroll
+   inside it. The newest words stay in view, so the latest line is readable. */
+.partner-viewport {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  max-height: var(--partner-max-height);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.partner-viewport .partner {
+  margin-top: 0;
+  padding-right: 4px;
 }
 
 .partner .interim {
@@ -228,12 +249,14 @@ button {
 }
 
 .band-side {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-end;
   gap: 12px;
   text-align: right;
+  flex: none;
 }
 
 .wordmark {
@@ -255,6 +278,7 @@ button {
   font-family: var(--font-label);
   font-stretch: 125%;
   font-size: 40px;
+  line-height: 1.05;
   color: var(--on-stock);
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
