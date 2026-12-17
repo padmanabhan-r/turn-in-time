@@ -1,8 +1,8 @@
-// Keys saved for one spoken reply: letters in the reply (spaces excluded) minus the keys pressed for it.
-// Stub for the foundation; the real count lands with the keys-saved feature.
+// Keys saved for one spoken reply: every non-space character of the reply
+// (spaces are free on any keyboard) minus the keys the user actually pressed
+// for it, never below zero.
 
 export function keysSaved(reply: string, keysPressed: number): number {
-  void reply;
-  void keysPressed;
-  return 0;
+  const letters = reply.replace(/\s/g, "").length;
+  return Math.max(0, letters - keysPressed);
 }
