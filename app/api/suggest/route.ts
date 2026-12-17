@@ -1,5 +1,6 @@
 import { chatStream, FireworksError, REPLY_MODEL } from "@/lib/fireworks";
 import type { SuggestEvent, SuggestRequest } from "@/lib/contract";
+import { allow } from "@/lib/guard/rate-limit";
 import { cleanReply, lineSplitter } from "@/lib/suggest/parse";
 import { buildMessages } from "@/lib/suggest/prompt";
 
@@ -39,6 +40,12 @@ function mapError(error: unknown): ErrorCode {
   return "upstream";
 }
 
+// A visitor is the first forwarded address, else the same-origin caller.
+function visitorOf(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "local";
+}
+
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as unknown;
   if (!isSuggestRequest(body)) {
@@ -46,6 +53,15 @@ export async function POST(request: Request) {
   }
 
   const encoder = new TextEncoder();
+  const rateLimited = () =>
+    new Response(`${JSON.stringify({ type: "error", code: "rate_limited" } satisfies SuggestEvent)}\n`, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
+
+  if (!allow(visitorOf(request), Date.now())) return rateLimited();
   const started = Date.now();
 
   const stream = new ReadableStream<Uint8Array>({
