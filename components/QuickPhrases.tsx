@@ -12,7 +12,7 @@ export { QUICK_PHRASES, isReplying } from "@/lib/input/quick-phrases";
 export function QuickPhrases({
   choose,
 }: {
-  choose: (text: string, opts?: { countKeysSaved?: boolean }) => void;
+  choose: (text: string, opts?: { quick?: boolean }) => void;
 }) {
   const scan = useScanHighlight();
   const groupClass = scan.groupClass(QUICK_GROUP_ID);
@@ -31,7 +31,7 @@ export function QuickPhrases({
           className={scan.itemClass(QUICK_GROUP_ID, index)}
           data-scan={scan.itemOn(QUICK_GROUP_ID, index)}
           data-dwell
-          onClick={() => choose(phrase, { countKeysSaved: false })}
+          onClick={() => choose(phrase, { quick: true })}
         >
           {phrase}
         </button>

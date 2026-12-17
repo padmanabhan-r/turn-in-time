@@ -14,10 +14,7 @@ export const QUICK_PHRASES: readonly string[] = [
 
 export const QUICK_GROUP_ID = "quick";
 
-// The user is mid-reply once they have typed something and no spoken turn of
-// theirs has followed the last partner line.
+// The user is mid-reply whenever the typed field has something in it.
 export function isReplying(state: SessionState): boolean {
-  if (!state.typed.trim()) return false;
-  const last = state.turns.at(-1);
-  return last?.who !== "user";
+  return state.typed.trim() !== "";
 }

@@ -27,7 +27,8 @@ export type Action =
   | { type: "candidate/at"; index: number; text: string }
   | { type: "recall/set"; phrases: string[] }
   | { type: "status/set"; status: Status }
-  | { type: "user/spoke"; text: string; at: number; countKeysSaved?: boolean };
+  | { type: "user/spoke"; text: string; at: number }
+  | { type: "user/quick"; text: string; at: number };
 
 export function initialState(profile: Profile): SessionState {
   return {
@@ -104,8 +105,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, status: a.status };
 
     case "user/spoke": {
-      // A quick phrase was not typed for, so it saves no keys.
-      const saved = a.countKeysSaved === false ? 0 : keysSaved(a.text, s.keysPressed);
+      const saved = keysSaved(a.text, s.keysPressed);
       return {
         ...s,
         turns: [...s.turns, { who: "user", text: a.text, at: a.at }],
@@ -117,6 +117,15 @@ export function reducer(s: SessionState, a: Action): SessionState {
         savedTotal: s.savedTotal + saved,
         lastSaved: saved,
       };
+    }
+
+    case "user/quick": {
+      // A quick phrase holds the turn while the user is still typing: it is
+      // logged in the conversation and touches nothing else — not the typed
+      // letters, the keys pressed, the replies, the phrase bank or the count.
+      const text = a.text.trim();
+      if (!text) return s;
+      return { ...s, turns: [...s.turns, { who: "user", text, at: a.at }] };
     }
 
     default:

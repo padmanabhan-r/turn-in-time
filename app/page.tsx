@@ -29,12 +29,17 @@ export default function Home() {
   // Resting the pointer on a key or reply presses it, when enabled.
   useDwell({ enabled: input.dwell, ms: input.dwellMs });
 
-  // The one way a sentence is spoken: say it first, then log the turn.
+  // The one way a sentence is spoken: say it first, then log the turn. A
+  // quick phrase is logged as a quick turn, leaving the draft in place.
   const choose = useCallback(
-    async (text: string, opts?: { countKeysSaved?: boolean }) => {
+    async (text: string, opts?: { quick?: boolean }) => {
       if (!text.trim()) return;
       await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
-      dispatch({ type: "user/spoke", text, at: Date.now(), countKeysSaved: opts?.countKeysSaved });
+      if (opts?.quick) {
+        dispatch({ type: "user/quick", text, at: Date.now() });
+      } else {
+        dispatch({ type: "user/spoke", text, at: Date.now() });
+      }
     },
     [dispatch, settings.voiceURI, settings.rate],
   );
