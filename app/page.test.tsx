@@ -101,6 +101,22 @@ describe("choose, in the page", () => {
     );
   });
 
+  it("the monogram shows the typed letters", () => {
+    render(
+      <SessionProvider>
+        <Home />
+        <Seed actions={[{ type: "typed/set", text: "y i", countsAsKey: true }]} />
+        <Probe />
+      </SessionProvider>,
+    );
+    expect(screen.getByLabelText("Nothing typed yet")).toBeInTheDocument();
+
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    expect(screen.getByLabelText("You typed y i")).toHaveTextContent("y i");
+  });
+
   it("the Speak key stays disabled until a first reply exists", () => {
     render(
       <SessionProvider>
