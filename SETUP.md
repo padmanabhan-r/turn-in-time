@@ -17,7 +17,7 @@ clone to a working conversation screen.
 ```bash
 git clone https://github.com/padmanabhan-r/turn-in-time.git
 cd turn-in-time
-npm install
+npm ci
 ```
 
 Dependencies: Next.js (App Router), React, TypeScript, `idb-keyval` for the
@@ -54,11 +54,17 @@ back live.
 npm run dev
 ```
 
-Open <http://localhost:3000> in Chrome or Edge.
+Open <http://localhost:3000> in Chrome or Edge. That is the front page; the
+conversation screen is at <http://localhost:3000/app>. "Try a conversation"
+on the front page opens `/app?demo=1`, the scripted demo with Sam.
 
 ## What you should see
 
-One full-height screen, set like a calling card:
+The front page explains the problem and plays a short illustration of one
+turn. Below 900 px wide it stacks for a phone.
+
+The conversation screen at `/app` is one full-height screen, set like a
+calling card:
 
 - A deep green **partner band** across the top: the speaker's name with a
   listening dot, their words large enough to read across a table, and a
@@ -66,10 +72,16 @@ One full-height screen, set like a calling card:
   unavailable, a typed box takes its place.
 - Your work area: **You typed** with your initials as a large copper
   monogram, the reply rows beneath, and — on the right — **Spoken so far**
-  with the running history, the voice and rate settings, one-switch and
-  hover-to-select settings, and your profile.
+  with the running history, the demo controls, the voice and rate settings,
+  one-switch and hover-to-select settings, and your profile.
 - The **key strip** along the bottom: quick phrases, four letter groups
-  (open one for its letters), Space, Delete, and the Speak key.
+  (open one for its letters plus Back, Space and Delete), Space, Delete, and
+  the Speak key.
+- On a first visit a five-step **guided tour** starts by itself above the
+  key strip; Skip or Esc ends it, and "Show me around" replays it.
+- On a phone (below 900 px wide) the layout rearranges for one hand, with a
+  **More** view for keys saved, spoken so far, the demo, the tour, settings
+  and your profile.
 - A demo profile ("Meera") loads on the first visit. Edit it under **Your
   profile**; it stays in this browser, and you can export it as a file and
   import it on another machine.
@@ -106,4 +118,5 @@ npm run build     # production build
 | "This browser won't keep your profile after you close it." | Storage (IndexedDB) is unavailable, usually a private window | Use a normal browser window to keep the profile |
 | No sound when a reply is chosen | System volume, or no voice selected | Check volume; pick a voice and rate under the voice settings |
 | Port 3000 already in use | Another dev server is running | `npm run dev -- -p 3001` |
-| `npm install` fails on Node version | Next.js needs Node 22+ | Upgrade Node.js and retry |
+| `npm ci` fails on Node version | Next.js needs Node 22+ | Upgrade Node.js and retry |
+| `npm ci` fails because the lockfile and `package.json` disagree | The lockfile was edited by hand | Run `npm install` once to refresh `package-lock.json`, or reset it to the committed copy |
