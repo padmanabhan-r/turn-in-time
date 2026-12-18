@@ -1,5 +1,6 @@
 import type { Profile, Status, Turn } from "@/lib/contract";
 import { keysSaved } from "@/lib/keys/keys-saved";
+import { DEMO_PROFILE } from "@/lib/profile/demo-persona";
 
 // Conversation state for the whole screen. Shared by both builders:
 // every feature reads this state and dispatches to it.
@@ -18,10 +19,14 @@ export type SessionState = {
   savedTotal: number;
   lastSaved: number;
   demoProfile: boolean;
+  demoActive: boolean;
+  demoNextIndex: number;
 };
 
 export type Action =
   | { type: "profile/set"; profile: Profile; sessionOnly?: boolean; keepDemo?: boolean }
+  | { type: "demo/start" }
+  | { type: "demo/advance" }
   | { type: "demo/end" }
   | { type: "partner/interim"; text: string }
   | { type: "partner/final"; text: string; at: number }
@@ -48,6 +53,8 @@ export function initialState(profile: Profile): SessionState {
     savedTotal: 0,
     lastSaved: 0,
     demoProfile: false,
+    demoActive: false,
+    demoNextIndex: 0,
   };
 }
 
@@ -76,6 +83,18 @@ export function reducer(s: SessionState, a: Action): SessionState {
       if (a.sessionOnly) return { ...s, profile: a.profile, demoProfile: true };
       if (a.keepDemo && s.demoProfile) return { ...s, ownProfile: a.profile };
       return { ...s, profile: a.profile, ownProfile: a.profile, demoProfile: false };
+
+    case "demo/start":
+      return {
+        ...s,
+        profile: DEMO_PROFILE,
+        demoProfile: true,
+        demoActive: true,
+        demoNextIndex: 0,
+      };
+
+    case "demo/advance":
+      return { ...s, demoNextIndex: s.demoNextIndex + 1 };
 
     case "demo/end":
       return { ...s, profile: s.ownProfile, demoProfile: false };

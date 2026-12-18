@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { DEMO_SCRIPT } from "@/lib/demo/script";
-import { DEMO_PROFILE } from "@/lib/profile/store";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useSettings } from "@/lib/speech/settings";
 
@@ -35,18 +34,16 @@ function speakPartnerLine(text: string, userVoiceURI: string): void {
   synth.speak(utterance);
 }
 
-export function DemoMode() {
-  const { dispatch, endDemo } = useSession();
+export function DemoMode({ autoStart = true }: { autoStart?: boolean } = {}) {
+  const { state, dispatch } = useSession();
   const { settings } = useSettings();
-  const [started, setStarted] = useState(false);
-  const [nextIndex, setNextIndex] = useState(0);
+  const started = state.demoActive;
+  const nextIndex = state.demoNextIndex;
 
   function start() {
     // The demo persona is for this session only; the user's own saved profile
     // is never overwritten by it.
-    dispatch({ type: "profile/set", profile: DEMO_PROFILE, sessionOnly: true });
-    setStarted(true);
-    setNextIndex(0);
+    dispatch({ type: "demo/start" });
   }
 
   function nextLine() {
@@ -54,29 +51,24 @@ export function DemoMode() {
     if (!line) return;
     speakPartnerLine(line, settings.voiceURI);
     dispatch({ type: "partner/final", text: line, at: Date.now() });
-    setNextIndex(nextIndex + 1);
-    if (nextIndex + 1 >= DEMO_SCRIPT.length) endDemo();
+    dispatch({ type: "demo/advance" });
+    if (nextIndex + 1 >= DEMO_SCRIPT.length) dispatch({ type: "demo/end" });
   }
 
   // Arriving from the landing page's "Try a conversation" (/app?demo=1)
   // starts the demo at once, exactly as the button in the app does. The
   // start waits a tick so the first render matches the server's.
   useEffect(() => {
+    if (!autoStart) return;
     if (new URLSearchParams(window.location.search).get("demo") !== "1") return;
-    const id = window.setTimeout(() => {
-      dispatch({ type: "profile/set", profile: DEMO_PROFILE, sessionOnly: true });
-      setStarted(true);
-      setNextIndex(0);
-    }, 0);
+    const id = window.setTimeout(() => dispatch({ type: "demo/start" }), 0);
     return () => window.clearTimeout(id);
-  }, [dispatch]);
+  }, [dispatch, autoStart]);
 
   // The tour's final button asks for the demo to start.
   useEffect(() => {
     function onStart() {
-      dispatch({ type: "profile/set", profile: DEMO_PROFILE, sessionOnly: true });
-      setStarted(true);
-      setNextIndex(0);
+      dispatch({ type: "demo/start" });
     }
     window.addEventListener(START_DEMO_EVENT, onStart);
     return () => window.removeEventListener(START_DEMO_EVENT, onStart);

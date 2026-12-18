@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { START_DEMO_EVENT } from "@/components/DemoMode";
 import { ReplyList } from "@/components/ReplyList";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
 import type { Action } from "@/lib/session/reducer";
@@ -141,8 +142,39 @@ describe("ReplyList", () => {
     expect(inks[2]?.textContent).toBe("l");
   });
 
-  it("missing replies show as skeleton rows", () => {
-    renderList([{ type: "typed/set", text: "y", countsAsKey: true }]);
+  it("before the first partner line or typed letter the reply area explains itself", () => {
+    renderList();
+    expect(
+      screen.getByRole("heading", { name: "Your replies will appear here." }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Press Listen so Turn In Time can hear Sam. Then type the first letter of each word you want to say.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "No one to talk to? Try a conversation" }),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll(".row.skeleton")).toHaveLength(0);
+  });
+
+  it("the empty-state button starts the demo", () => {
+    const listener = vi.fn();
+    window.addEventListener(START_DEMO_EVENT, listener);
+    try {
+      renderList();
+      fireEvent.click(screen.getByRole("button", { name: "No one to talk to? Try a conversation" }));
+      expect(listener).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener(START_DEMO_EVENT, listener);
+    }
+  });
+
+  it("missing replies show as skeleton rows only while loading", () => {
+    renderList([
+      { type: "typed/set", text: "y", countsAsKey: true },
+      { type: "status/set", status: "loading" },
+    ]);
     act(() => {
       screen.getByTestId("seed").click();
     });
@@ -150,5 +182,17 @@ describe("ReplyList", () => {
     expect(rows).toHaveLength(6);
     expect(document.querySelectorAll(".row.skeleton")).toHaveLength(5);
     expect(screen.getByRole("button", { name: /Say exactly what I typed/ })).toBeInTheDocument();
+  });
+
+  it("no skeleton rows appear once loading has ended", () => {
+    renderList([
+      { type: "typed/set", text: "y", countsAsKey: true },
+      { type: "status/set", status: "idle" },
+    ]);
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    expect(document.querySelectorAll(".row.skeleton")).toHaveLength(0);
+    expect(screen.queryByText("Your replies will appear here.")).not.toBeInTheDocument();
   });
 });

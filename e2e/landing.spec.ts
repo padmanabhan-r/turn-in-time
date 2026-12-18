@@ -73,6 +73,6 @@ test("/app?demo=1 starts the demo on arrival, and /app without it does not", asy
   await expect(page.getByRole("button", { name: "Next line" })).toBeVisible();
 
   await page.goto("/app");
-  await expect(page.getByRole("button", { name: "Try a conversation" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try a conversation", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next line" })).toHaveCount(0);
 });

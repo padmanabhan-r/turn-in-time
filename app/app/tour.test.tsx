@@ -79,7 +79,9 @@ describe("guided tour", () => {
     );
     expect(within(tourStrip()!).queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
     expect(within(tourStrip()!).getByRole("button", { name: "Skip" })).toBeInTheDocument();
-    expect(document.activeElement).toBe(document.querySelector(".tour-sentence"));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(document.querySelector(".tour-sentence")),
+    );
   });
 
   it("Next walks all five steps with the right target spotlit", async () => {
@@ -91,7 +93,9 @@ describe("guided tour", () => {
       expect(screen.getByText(`Show me around · ${i + 1} of 5`)).toBeInTheDocument();
       expect(sentence()).toBe(TOUR_STEPS[i].text);
       expect(spotTarget()).toBe(targets[i]);
-      expect(document.activeElement).toBe(document.querySelector(".tour-sentence"));
+      await waitFor(() =>
+        expect(document.activeElement).toBe(document.querySelector(".tour-sentence")),
+      );
       clickTourButton(i === targets.length - 1 ? "Try a conversation" : "Next");
     }
 

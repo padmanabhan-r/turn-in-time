@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { START_DEMO_EVENT } from "@/components/DemoMode";
 import { useScanHighlight } from "@/components/ScanController";
 import { REPLIES_GROUP_ID } from "@/lib/input/key-groups";
 import { keysSaved } from "@/lib/keys/keys-saved";
@@ -73,14 +74,45 @@ function replyText(text: string, typed: string): ReactNode {
 export function ReplyList({ choose }: { choose: (text: string) => void }) {
   const { state, dispatch } = useSession();
   const scan = useScanHighlight();
-  const { candidates, typed, keysPressed } = state;
+  const { candidates, typed, keysPressed, status, turns } = state;
   const exact = typed.trim();
 
+  // Before the first partner line or typed letter the reply area explains
+  // itself instead of showing grey bars.
+  const hasPartnerLine = turns.some((turn) => turn.who === "partner");
+  const hasCandidates = candidates.some((text) => Boolean(text));
+  const empty = !hasPartnerLine && exact === "" && !hasCandidates;
+  const loading = status === "loading";
+
+  if (empty) {
+    return (
+      <div className="reply-area" data-tour="replies">
+        <div className="empty">
+          <h2>Your replies will appear here.</h2>
+          <p>
+            Press Listen so Turn In Time can hear Sam. Then type the first letter of each word you
+            want to say.
+          </p>
+          <button
+            type="button"
+            className="outline"
+            data-dwell
+            onClick={() => window.dispatchEvent(new Event(START_DEMO_EVENT))}
+          >
+            No one to talk to? Try a conversation
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <ol aria-label="Replies" data-tour="replies">
+    <div className="reply-area" data-tour="replies">
+    <ol aria-label="Replies">
       {[0, 1, 2, 3, 4].map((index) => {
         const text = candidates[index];
         if (!text) {
+          if (!loading) return null;
           return (
             <li key={index}>
               <div
@@ -142,5 +174,6 @@ export function ReplyList({ choose }: { choose: (text: string) => void }) {
         </li>
       )}
     </ol>
+    </div>
   );
 }

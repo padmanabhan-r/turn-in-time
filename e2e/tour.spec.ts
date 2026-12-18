@@ -80,7 +80,7 @@ test("Next walks all five steps with the right target spotlit, and step 5 starts
 
     const strip = page.locator(".tour");
     if (i === TARGETS.length - 1) {
-      await strip.getByRole("button", { name: "Try a conversation" }).click();
+      await strip.getByRole("button", { name: "Try a conversation", exact: true }).click();
     } else {
       await strip.getByRole("button", { name: "Next" }).click();
     }
@@ -102,7 +102,7 @@ test("Skip ends the tour and it does not return on reload", async ({ page }) => 
   await expect(page.locator(".tour")).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByRole("button", { name: "Try a conversation" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try a conversation", exact: true })).toBeVisible();
   await page.waitForTimeout(100);
   await expect(page.locator(".tour")).toHaveCount(0);
 });
@@ -130,7 +130,7 @@ test("with ?demo=1 step 5 starts the demo", async ({ page }) => {
     await strip.getByRole("button", { name: "Next" }).click();
   }
   await expect(page.getByText("Show me around · 5 of 5")).toBeVisible();
-  await strip.getByRole("button", { name: "Try a conversation" }).click();
+  await strip.getByRole("button", { name: "Try a conversation", exact: true }).click();
 
   await expect(page.locator(".tour")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Next line" })).toBeVisible();

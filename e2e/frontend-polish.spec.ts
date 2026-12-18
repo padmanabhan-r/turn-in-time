@@ -159,7 +159,7 @@ test("a very long partner line stays inside the band, scrolls to the newest word
   const viewport = page.locator(".partner-viewport");
   const viewportBox = await box(viewport);
   expect(viewportBox.height).toBeLessThanOrEqual(261);
-  expect(bandBox.height).toBeLessThan(480);
+  expect(bandBox.height).toBeLessThan(540);
   const scroll = await viewport.evaluate((element) => ({
     scrollTop: element.scrollTop,
     scrollHeight: element.scrollHeight,
@@ -222,7 +222,7 @@ test("the typed field shows a caret only when focused, invites typing when not, 
   await expect(page.locator(".mono")).toContainText("l");
 
   // A new partner line brings focus back to the typed field.
-  await page.getByRole("button", { name: "Try a conversation" }).click();
+  await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
   await page.getByRole("button", { name: "Next line" }).click();
   await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
   await expect(field).toBeFocused();
@@ -333,7 +333,7 @@ test("sidebar sections are separate blocks with headings, collapsible panels and
   await expect(page.getByRole("checkbox", { name: /one-switch mode/i })).toBeVisible();
 
   // Play a turn and check the conversation names both speakers.
-  await page.getByRole("button", { name: "Try a conversation" }).click();
+  await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
   await page.getByRole("button", { name: "Next line" }).click();
   await page.keyboard.press("y");
   await page.getByRole("list", { name: "Replies" }).getByRole("button", { name: /Yes, I'd love to\./ }).click();
@@ -359,9 +359,14 @@ test("no horizontal scroll or overlap at laptop sizes and under zoom", async ({ 
     await page.setViewportSize(size);
     await page.goto("/app");
     await expect(page.getByLabel("Type your reply initials")).toBeFocused();
-    await page.getByRole("button", { name: "Try a conversation" }).click();
-    await page.getByRole("button", { name: "Next line" }).click();
-    await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
+    // Below 900px the phone layout takes over: the demo controls live in More
+    // and the band carries only the partner's side.
+    const phone = size.width <= 900;
+    if (!phone) {
+      await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
+      await page.getByRole("button", { name: "Next line" }).click();
+      await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
+    }
 
     // Open the widest letter group to stress the key strip.
     await page.getByRole("button", { name: "S–Z" }).click();
@@ -377,14 +382,16 @@ test("no horizontal scroll or overlap at laptop sizes and under zoom", async ({ 
 
     const bandBox = await box(page.getByRole("banner", { name: "Your partner" }));
     const typedBox = await box(page.locator(".typed"));
-    const todayBox = await box(page.locator(".today"));
-    const demoBox = await box(page.locator(".demo"));
     expect(typedBox.y, `band overlaps work area at ${size.width}`).toBeGreaterThanOrEqual(
       bandBox.y + bandBox.height - 1,
     );
-    expect(todayBox.y + todayBox.height, `count spills out of band at ${size.width}`).toBeLessThanOrEqual(
-      bandBox.y + bandBox.height + 1,
-    );
-    expect(overlaps(todayBox, demoBox), `count overlaps demo at ${size.width}`).toBe(false);
+    if (!phone) {
+      const todayBox = await box(page.locator(".today"));
+      const demoBox = await box(page.locator(".demo"));
+      expect(todayBox.y + todayBox.height, `count spills out of band at ${size.width}`).toBeLessThanOrEqual(
+        bandBox.y + bandBox.height + 1,
+      );
+      expect(overlaps(todayBox, demoBox), `count overlaps demo at ${size.width}`).toBe(false);
+    }
   }
 });

@@ -8,7 +8,8 @@ import { useListener } from "@/lib/speech/listen";
 
 // The partner band: what the partner said, large enough to read across the
 // table. The microphone listens for them; when voice input is unavailable or
-// denied, the partner types into the box instead.
+// denied, the partner types into the box instead. The name label always sits
+// on its own row above the words, never inline with them.
 
 export const PARTNER_NAME = "Sam";
 
@@ -78,17 +79,34 @@ export function PartnerPanel() {
       data-tour="band"
     >
       <div className="band-left">
+        <div className="band-top">
+          <span className="caps speaker">
+            {listener.listening && <span className="dot" aria-hidden="true" />}
+            {PARTNER_NAME}
+          </span>
+          {voiceOff ? (
+            <span className="caps voice-label">Microphone is off</span>
+          ) : (
+            <button
+              type="button"
+              className="mic"
+              aria-pressed={listener.listening}
+              onClick={() => (listener.listening ? listener.stop() : listener.start())}
+            >
+              {listener.listening ? "Stop listening" : "Listen to Sam"}
+            </button>
+          )}
+        </div>
+
         {voiceOff ? (
           <div className="partner-input-wrap">
             {spoken && (
               <div className="partner-viewport" ref={viewportRef}>
                 <p className="partner partner-recent" aria-live="polite">
-                  <span className="speaker">{PARTNER_NAME}</span>
                   {spoken}
                 </p>
               </div>
             )}
-            <span className="caps voice-label">Microphone is off</span>
             {!listener.supported && (
               <span className="voice-note">
                 Voice input isn&apos;t available in this browser. Type what your partner says.
@@ -108,31 +126,18 @@ export function PartnerPanel() {
             </form>
           </div>
         ) : (
-          <div className="partner-row">
-            <div className="partner-viewport" ref={viewportRef}>
+          <div className="partner-viewport" ref={viewportRef}>
             <p className="partner" aria-live="polite">
-              <span className="speaker">
-                {listener.listening && <span className="dot" aria-hidden="true" />}
-                {PARTNER_NAME}
-              </span>
               {spoken}
               {spoken && interim ? " " : ""}
               {interim && <span className="interim">{interim}</span>}
               {!spoken && !interim && (
-                <span className="interim">What your partner says will appear here.</span>
+                <span className="interim">What Sam says will appear here.</span>
               )}
             </p>
-            </div>
-            <button
-              type="button"
-              className="mic"
-              aria-pressed={listener.listening}
-              onClick={() => (listener.listening ? listener.stop() : listener.start())}
-            >
-              {listener.listening ? "Stop listening" : "Listen to Sam"}
-            </button>
           </div>
         )}
+
         {isReplying(state) && (
           <p className="replying caps">{state.profile.name || "You"} is replying…</p>
         )}
