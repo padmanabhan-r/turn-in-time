@@ -18,10 +18,15 @@ export function useRecall(): void {
 
   const lastPartner = [...state.turns].reverse().find((turn) => turn.who === "partner");
   const partnerKey = lastPartner ? `${lastPartner.at}:${lastPartner.text}` : "";
-  const phraseCount = state.profile.phrases.length;
+  // Read the phrase count through a ref so a growing phrase bank does not
+  // re-run recall for the same partner line.
+  const phraseCountRef = useRef(state.profile.phrases.length);
+  useEffect(() => {
+    phraseCountRef.current = state.profile.phrases.length;
+  }, [state.profile.phrases.length]);
 
   useEffect(() => {
-    if (partnerKey === "" || phraseCount === 0) return;
+    if (partnerKey === "" || phraseCountRef.current === 0) return;
 
     const snapshot = stateRef.current;
     const partnerTurn = [...snapshot.turns].reverse().find((turn) => turn.who === "partner");
@@ -57,5 +62,5 @@ export function useRecall(): void {
     return () => {
       active = false;
     };
-  }, [partnerKey, phraseCount, dispatch]);
+  }, [partnerKey, dispatch]);
 }
