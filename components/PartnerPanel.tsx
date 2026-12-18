@@ -75,6 +75,7 @@ export function PartnerPanel() {
     <header
       className={`band${listener.listening ? " listening" : ""}${voiceOff ? " voice-off" : ""}${input.flip ? " flipped" : ""}`}
       aria-label="Your partner"
+      data-tour="band"
     >
       <div className="band-left">
         {voiceOff ? (

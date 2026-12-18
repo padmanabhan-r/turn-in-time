@@ -1,0 +1,30 @@
+// The guided tour's five steps and its storage key. The sentences are the
+// ones written in the design brief, word for word.
+
+export const TOUR_KEY = "tit:tour:v1";
+export const TOUR_GROUP_ID = "tour";
+
+export const TOUR_STEPS = [
+  {
+    target: "band",
+    text: "This is Sam's side. Press Listen and his words appear here, large enough to read across the table.",
+  },
+  {
+    target: "typed",
+    text: "Type the first letter of each word you mean. Y I L can become “Yes, I'd love to.” Whole words work too.",
+  },
+  {
+    target: "replies",
+    text: "Five full replies, in your own phrasing. The copper letters show why each one fits. Tap one, or press 1 to 5.",
+  },
+  {
+    target: "quick",
+    text: "Need a moment? These hold your turn without typing a thing.",
+  },
+  {
+    target: "speak",
+    text: "Speak says the top reply aloud. Nothing is ever spoken until you choose. Ready to try it?",
+  },
+] as const;
+
+export type TourTarget = (typeof TOUR_STEPS)[number]["target"];

@@ -127,7 +127,7 @@ export function TypedField() {
   }
 
   return (
-    <div className="typed">
+    <div className="typed" data-tour="typed">
       <span className="caps">You typed</span>
       <div className="typed-line">
         <span

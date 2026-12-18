@@ -21,6 +21,7 @@ import { appendLetter, appendSpace, deleteLast } from "@/lib/input/typing";
 import { QUICK_GROUP_ID, QUICK_PHRASES } from "@/lib/input/quick-phrases";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useInputSettings } from "@/lib/settings/input";
+import { TOUR_GROUP_ID } from "@/lib/tour/steps";
 
 // One-switch scanning: a highlight steps through the reply rows, the quick
 // phrases and the key groups at the user's pace. Space (or the timer)
@@ -31,8 +32,15 @@ export type ScanPosition = { level: "group" | "item"; groupId: string; item: num
 
 type ScanGroup = {
   id: string;
-  kind: "replies" | "quick" | "letters" | "space" | "delete";
+  kind: "replies" | "quick" | "tour" | "letters" | "space" | "delete";
   letters: string[];
+};
+
+export type ScanTour = {
+  step: number | null;
+  next(): void;
+  back(): void;
+  skip(): void;
 };
 
 export const SCAN_GROUPS: ScanGroup[] = [
@@ -49,12 +57,14 @@ export const SCAN_GROUPS: ScanGroup[] = [
 
 const START: ScanPosition = { level: "group", groupId: REPLIES_GROUP_ID, item: 0 };
 
-function itemCount(group: ScanGroup): number {
+function itemCount(group: ScanGroup, tourStep: number | null): number {
   switch (group.kind) {
     case "replies":
       return 6; // five replies and "Say exactly what I typed"
     case "quick":
       return QUICK_PHRASES.length;
+    case "tour":
+      return tourStep !== null && tourStep > 1 ? 3 : 2; // Skip, Back, Next
     case "letters":
       return group.letters.length + 3; // the letters, Back, Space and Delete
     default:
@@ -112,9 +122,11 @@ function getReducedMotion(): boolean {
 export function ScanController({
   choose,
   children,
+  tour,
 }: {
   choose: Choose;
   children: ReactNode;
+  tour?: ScanTour;
 }) {
   const { state, dispatch } = useSession();
   const { settings } = useInputSettings();
@@ -124,6 +136,14 @@ export function ScanController({
   const { candidates, typed } = state;
   const scanning = settings.scan;
   const activePosition: ScanPosition | null = scanning ? position ?? START : null;
+  const tourStep = tour?.step ?? null;
+  const groups = useMemo<ScanGroup[]>(
+    () =>
+      tourStep !== null
+        ? [{ id: TOUR_GROUP_ID, kind: "tour", letters: [] }, ...SCAN_GROUPS]
+        : SCAN_GROUPS,
+    [tourStep],
+  );
 
   useEffect(() => {
     document.body.classList.toggle("scan-on", scanning);
@@ -139,14 +159,14 @@ export function ScanController({
     setPosition((current) => {
       const pos = current ?? START;
       if (pos.level === "group") {
-        const index = SCAN_GROUPS.findIndex((group) => group.id === pos.groupId);
-        const next = SCAN_GROUPS[(index + 1) % SCAN_GROUPS.length];
+        const index = groups.findIndex((group) => group.id === pos.groupId);
+        const next = groups[(index + 1) % groups.length];
         return { level: "group", groupId: next.id, item: 0 };
       }
-      const group = SCAN_GROUPS.find((candidate) => candidate.id === pos.groupId) ?? SCAN_GROUPS[0];
-      return { ...pos, item: (pos.item + 1) % itemCount(group) };
+      const group = groups.find((candidate) => candidate.id === pos.groupId) ?? groups[0];
+      return { ...pos, item: (pos.item + 1) % itemCount(group, tourStep) };
     });
-  }, []);
+  }, [groups, tourStep]);
 
   useEffect(() => {
     if (!scanning) return;
@@ -169,9 +189,17 @@ export function ScanController({
       setPosition({ level: "item", groupId: pos.groupId, item: 0 });
       return;
     }
-    const group = SCAN_GROUPS.find((candidate) => candidate.id === pos.groupId);
+    const group = groups.find((candidate) => candidate.id === pos.groupId);
     if (!group) return;
 
+    if (group.kind === "tour") {
+      setPosition(START);
+      if (!tour || tour.step === null) return;
+      if (pos.item === 0) tour.skip();
+      else if (pos.item === 1 && tour.step > 1) tour.back();
+      else tour.next();
+      return;
+    }
     if (group.kind === "replies") {
       const text = pos.item < 5 ? candidates[pos.item] ?? null : typed.trim() ? typed : null;
       if (text) {
@@ -221,7 +249,7 @@ export function ScanController({
       dispatch({ type: "typed/set", text: next, countsAsKey: true });
       requestTypedFocus();
     }
-  }, [activePosition, candidates, typed, choose, dispatch]);
+  }, [activePosition, candidates, typed, choose, dispatch, groups, tour]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

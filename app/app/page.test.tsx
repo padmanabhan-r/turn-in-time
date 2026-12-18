@@ -58,6 +58,7 @@ function probeState() {
 beforeEach(() => {
   currentUtterance = null;
   speakCalls = 0;
+  localStorage.setItem("tit:tour:v1", "done");
   (window as unknown as Record<string, unknown>).speechSynthesis = fakeSynth;
   (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance =
     FakeSpeechSynthesisUtterance;

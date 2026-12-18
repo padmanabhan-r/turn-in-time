@@ -6,6 +6,7 @@ import { keysSaved } from "@/lib/keys/keys-saved";
 
 export type SessionState = {
   profile: Profile;
+  ownProfile: Profile;
   turns: Turn[];
   partnerInterim: string;
   typed: string;
@@ -21,6 +22,7 @@ export type SessionState = {
 
 export type Action =
   | { type: "profile/set"; profile: Profile; sessionOnly?: boolean; keepDemo?: boolean }
+  | { type: "demo/end" }
   | { type: "partner/interim"; text: string }
   | { type: "partner/final"; text: string; at: number }
   | { type: "typed/set"; text: string; countsAsKey: boolean }
@@ -34,6 +36,7 @@ export type Action =
 export function initialState(profile: Profile): SessionState {
   return {
     profile,
+    ownProfile: profile,
     turns: [],
     partnerInterim: "",
     typed: "",
@@ -67,10 +70,15 @@ function addPhrase(phrases: Profile["phrases"], text: string): Profile["phrases"
 export function reducer(s: SessionState, a: Action): SessionState {
   switch (a.type) {
     case "profile/set":
-      // The saved profile finishing its load never replaces a demo already
+      // The session-only demo persona leaves the user's own profile aside;
+      // the saved profile finishing its load never replaces a demo already
       // started for this visit.
-      if (a.keepDemo && s.demoProfile) return s;
-      return { ...s, profile: a.profile, demoProfile: a.sessionOnly === true };
+      if (a.sessionOnly) return { ...s, profile: a.profile, demoProfile: true };
+      if (a.keepDemo && s.demoProfile) return { ...s, ownProfile: a.profile };
+      return { ...s, profile: a.profile, ownProfile: a.profile, demoProfile: false };
+
+    case "demo/end":
+      return { ...s, profile: s.ownProfile, demoProfile: false };
 
     case "partner/interim":
       return { ...s, partnerInterim: a.text };

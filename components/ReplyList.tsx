@@ -77,7 +77,7 @@ export function ReplyList({ choose }: { choose: (text: string) => void }) {
   const exact = typed.trim();
 
   return (
-    <ol aria-label="Replies">
+    <ol aria-label="Replies" data-tour="replies">
       {[0, 1, 2, 3, 4].map((index) => {
         const text = candidates[index];
         if (!text) {
