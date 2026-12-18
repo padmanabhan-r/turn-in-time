@@ -208,7 +208,7 @@ export default function LandingPage() {
               <div
                 className="mini"
                 role="img"
-                aria-label="First reply after a median of 0.37 seconds, on a ruler from 0 to 1 second"
+                aria-label="First reply after a median of 0.48 seconds, on a ruler from 0 to 1 second"
               >
                 <div className="mini-r">
                   <span style={{ left: 0 }}>0 s</span>
@@ -216,13 +216,13 @@ export default function LandingPage() {
                   <span style={{ left: "100%" }}>1 s</span>
                 </div>
                 <div className="mini-t">
-                  <i style={{ left: "37%" }} />
-                  <b style={{ left: "37%" }}>0.37 s · first reply, median</b>
+                  <i style={{ left: "48%" }} />
+                  <b style={{ left: "48%" }}>0.48 s · first reply, median</b>
                 </div>
               </div>
               <p>
-                Across 50 test conversations on 17 December 2026, the first reply arrived in a median
-                of 0.37 seconds. Replies come from open-weight models served by Fireworks AI.
+                Across 50 test conversations on 18 December 2026, the first reply arrived in a median
+                of 0.48 seconds. Replies come from open-weight models served by Fireworks AI.
               </p>
               <p className="note source">
                 <a href="https://github.com/padmanabhan-r/turn-in-time/blob/main/eval/results.md">
