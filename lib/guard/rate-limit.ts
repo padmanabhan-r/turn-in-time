@@ -8,6 +8,12 @@ const PRUNE_ABOVE = 1_000;
 
 const calls = new Map<string, number[]>();
 
+// A visitor is the first forwarded address, else the same-origin caller.
+export function visitorOf(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "local";
+}
+
 export function allow(visitor: string, now: number): boolean {
   const recent = (calls.get(visitor) ?? []).filter((at) => now - at < WINDOW_MS);
   if (recent.length >= LIMIT) {

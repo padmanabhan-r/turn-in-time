@@ -1,6 +1,6 @@
 import { chatStream, FireworksError, REPLY_MODEL } from "@/lib/fireworks";
 import type { SuggestEvent, SuggestRequest } from "@/lib/contract";
-import { allow } from "@/lib/guard/rate-limit";
+import { allow, visitorOf } from "@/lib/guard/rate-limit";
 import { cleanReply, lineSplitter } from "@/lib/suggest/parse";
 import { buildMessages } from "@/lib/suggest/prompt";
 
@@ -11,21 +11,36 @@ import { buildMessages } from "@/lib/suggest/prompt";
 const MAX_CANDIDATES = 5;
 const MAX_TOKENS = 200;
 
+// Input caps: anything larger is refused with 400 before it reaches the model.
+const MAX_TYPED = 200;
+const MAX_ITEMS = 20;
+const MAX_ITEM_CHARS = 300;
+const MAX_RECENT = 10;
+
 type ErrorCode = Extract<SuggestEvent, { type: "error" }>["code"];
 
 function isSuggestRequest(value: unknown): value is SuggestRequest {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Partial<SuggestRequest>;
   if (typeof v.typed !== "string" || typeof v.partner !== "string") return false;
-  if (!Array.isArray(v.recent) || !Array.isArray(v.recalled)) return false;
-  if (!v.recalled.every((phrase) => typeof phrase === "string")) return false;
+  if (v.typed.length > MAX_TYPED) return false;
+  if (!Array.isArray(v.recent) || v.recent.length > MAX_RECENT) return false;
+  if (!Array.isArray(v.recalled) || v.recalled.length > MAX_ITEMS) return false;
+  if (
+    !v.recalled.every((phrase) => typeof phrase === "string" && phrase.length <= MAX_ITEM_CHARS)
+  ) {
+    return false;
+  }
   if (typeof v.profile !== "object" || v.profile === null) return false;
   const profile = v.profile as Partial<SuggestRequest["profile"]>;
-  return (
-    typeof profile.name === "string" &&
-    Array.isArray(profile.facts) &&
-    typeof profile.style === "string"
-  );
+  if (typeof profile.name !== "string" || !Array.isArray(profile.facts)) return false;
+  if (profile.facts.length > MAX_ITEMS) return false;
+  if (
+    !profile.facts.every((fact) => typeof fact === "string" && fact.length <= MAX_ITEM_CHARS)
+  ) {
+    return false;
+  }
+  return typeof profile.style === "string";
 }
 
 function mapError(error: unknown): ErrorCode {
@@ -38,12 +53,6 @@ function mapError(error: unknown): ErrorCode {
   }
   if ((error as { name?: string })?.name === "TimeoutError") return "timeout";
   return "upstream";
-}
-
-// A visitor is the first forwarded address, else the same-origin caller.
-function visitorOf(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "local";
 }
 
 export async function POST(request: Request) {
