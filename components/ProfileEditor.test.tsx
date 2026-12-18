@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ProfileEditor } from "@/components/ProfileEditor";
-import { DEMO_PROFILE } from "@/lib/profile/store";
+import { starterProfile } from "@/lib/profile/starter";
 import { SessionProvider } from "@/lib/session/SessionProvider";
 
 function renderEditor() {
@@ -14,7 +14,7 @@ function renderEditor() {
 
 async function nameField() {
   const field = screen.getByRole("textbox", { name: "Name" });
-  await waitFor(() => expect(field).toHaveValue(DEMO_PROFILE.name));
+  await waitFor(() => expect(field).toHaveValue(starterProfile().name));
   return field;
 }
 
@@ -51,7 +51,7 @@ describe("ProfileEditor", () => {
     expect(paste).toHaveValue("");
   });
 
-  it("Reset to demo asks for confirmation in the page (no browser dialog)", async () => {
+  it("Reset to the starter set asks for confirmation in the page (no browser dialog)", async () => {
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
     renderEditor();
     const name = await nameField();
@@ -59,15 +59,20 @@ describe("ProfileEditor", () => {
     fireEvent.change(name, { target: { value: "Someone else" } });
     expect(name).toHaveValue("Someone else");
 
-    fireEvent.click(screen.getByRole("button", { name: "Reset to demo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset to the starter set" }));
     expect(confirmSpy).not.toHaveBeenCalled();
-    expect(screen.getByText("Reset your profile to the demo?")).toBeInTheDocument();
+    expect(screen.getByText("Reset your profile to the starter set?")).toBeInTheDocument();
     // Not reset until the user confirms.
     expect(name).toHaveValue("Someone else");
 
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
-    expect(name).toHaveValue(DEMO_PROFILE.name);
-    expect(screen.queryByText("Reset your profile to the demo?")).not.toBeInTheDocument();
+    // The name is kept; the phrase bank returns to the neutral starter set.
+    expect(name).toHaveValue("Someone else");
+    const phrases = screen
+      .getAllByRole("textbox", { name: /^Phrase \d+$/ })
+      .map((input) => (input as HTMLInputElement).value);
+    expect(phrases).toEqual(starterProfile().phrases.map((phrase) => phrase.text));
+    expect(screen.queryByText("Reset your profile to the starter set?")).not.toBeInTheDocument();
     confirmSpy.mockRestore();
   });
 
@@ -80,6 +85,6 @@ describe("ProfileEditor", () => {
     fireEvent.change(input, { target: { files: [file] } });
 
     expect(await screen.findByRole("alert")).toHaveTextContent("That file is not valid JSON.");
-    expect(name).toHaveValue(DEMO_PROFILE.name);
+    expect(name).toHaveValue(starterProfile().name);
   });
 });

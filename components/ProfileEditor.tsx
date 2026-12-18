@@ -2,7 +2,8 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import type { Phrase, Profile } from "@/lib/contract";
-import { DEMO_PROFILE, exportProfile, importProfile, ImportError } from "@/lib/profile/store";
+import { exportProfile, importProfile, ImportError } from "@/lib/profile/store";
+import { starterProfile } from "@/lib/profile/starter";
 import { useSession } from "@/lib/session/SessionProvider";
 
 // Edit the profile that shapes every reply: who the user is, a few facts,
@@ -23,7 +24,7 @@ function phraseId(text: string, taken: Set<string>): string {
 }
 
 export function ProfileEditor() {
-  const { state, dispatch, persisted } = useSession();
+  const { state, dispatch, persisted, openSetup } = useSession();
   const profile = state.profile;
   const [paste, setPaste] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
@@ -196,14 +197,18 @@ export function ProfileEditor() {
         </p>
       )}
 
+      <button type="button" className="profile-button" onClick={openSetup}>
+        Run setup again
+      </button>
+
       {confirmReset ? (
         <div className="profile-confirm" role="group" aria-label="Confirm reset">
-          <p>Reset your profile to the demo?</p>
+          <p>Reset your profile to the starter set?</p>
           <button
             type="button"
             className="profile-button"
             onClick={() => {
-              update(DEMO_PROFILE);
+              update(starterProfile(profile.name));
               setConfirmReset(false);
             }}
           >
@@ -219,7 +224,7 @@ export function ProfileEditor() {
         </div>
       ) : (
         <button type="button" className="profile-button" onClick={() => setConfirmReset(true)}>
-          Reset to demo
+          Reset to the starter set
         </button>
       )}
     </section>

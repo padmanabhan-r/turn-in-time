@@ -68,6 +68,7 @@ afterEach(() => {
   delete (window as unknown as Record<string, unknown>).SpeechRecognition;
   delete (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe("PartnerPanel", () => {
@@ -78,14 +79,14 @@ describe("PartnerPanel", () => {
     expect(
       screen.getByText("Voice input isn't available in this browser. Type what your partner says."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "What Sam says" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "What they say" })).toBeInTheDocument();
   });
 
   it("Enter in the typed partner box dispatches partner/final and clears the box", () => {
     delete (window as unknown as Record<string, unknown>).SpeechRecognition;
     renderPanel();
 
-    const input = screen.getByRole("textbox", { name: "What Sam says" });
+    const input = screen.getByRole("textbox", { name: "What they say" });
     fireEvent.change(input, { target: { value: "Are you coming to dinner Saturday?" } });
     fireEvent.submit(input.closest("form")!);
 
@@ -99,7 +100,7 @@ describe("PartnerPanel", () => {
     delete (window as unknown as Record<string, unknown>).SpeechRecognition;
     renderPanel();
 
-    const input = screen.getByRole("textbox", { name: "What Sam says" });
+    const input = screen.getByRole("textbox", { name: "What they say" });
     fireEvent.change(input, { target: { value: "Are you coming to dinner Saturday?" } });
     fireEvent.submit(input.closest("form")!);
 
@@ -113,7 +114,7 @@ describe("PartnerPanel", () => {
 
   it("shows interim words in the band and turns a final line into a partner turn", () => {
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Listen to Sam" }));
+    fireEvent.click(screen.getByRole("button", { name: "Listen" }));
 
     const recognition = FakeSpeechRecognition.instances[0];
     act(() => {
@@ -139,13 +140,13 @@ describe("PartnerPanel", () => {
 
   it("when the microphone is denied it shows the typed box and 'Microphone is off'", () => {
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Listen to Sam" }));
+    fireEvent.click(screen.getByRole("button", { name: "Listen" }));
 
     const recognition = FakeSpeechRecognition.instances[0];
     act(() => recognition.onerror?.({ error: "not-allowed" }));
 
     expect(screen.getByText("Microphone is off")).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "What Sam says" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "What they say" })).toBeInTheDocument();
   });
 
   it("typing one key shows '<profile name> is replying…' in the partner band", async () => {
@@ -164,7 +165,7 @@ describe("PartnerPanel", () => {
       screen.getByTestId("seed").click();
     });
 
-    expect(await screen.findByText("Meera is replying…")).toBeInTheDocument();
+    expect(await screen.findByText("Replying…")).toBeInTheDocument();
   });
 
   it("the band never shows the typed text or a draft", async () => {
@@ -184,7 +185,7 @@ describe("PartnerPanel", () => {
       screen.getByTestId("seed").click();
     });
 
-    await screen.findByText("Meera is replying…");
+    await screen.findByText("Replying…");
     const band = screen.getByRole("banner", { name: "Your partner" });
     expect(band.textContent).not.toContain("y i l");
     expect(band.textContent).not.toContain("Yes, I'd love to.");
@@ -208,7 +209,7 @@ describe("PartnerPanel", () => {
       screen.getByTestId("seed").click();
     });
 
-    expect(screen.queryByText(/is replying…$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/replying…$/)).not.toBeInTheDocument();
   });
 
   it("clearing the field removes the replying line", () => {
@@ -228,7 +229,7 @@ describe("PartnerPanel", () => {
       screen.getByTestId("seed").click();
     });
 
-    expect(screen.queryByText(/is replying…$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/replying…$/)).not.toBeInTheDocument();
   });
 
   it("the setting 'Turn your partner's words to face them' adds the flipped class to the band and survives a reload", async () => {
@@ -297,7 +298,7 @@ describe("PartnerPanel", () => {
     });
     expect(probeState().turns).toHaveLength(2);
 
-    fireEvent.click(screen.getByRole("button", { name: "Listen to Sam" }));
+    fireEvent.click(screen.getByRole("button", { name: "Listen" }));
     const recognition = FakeSpeechRecognition.instances[0];
     act(() => {
       recognition.onresult?.({
@@ -325,14 +326,78 @@ describe("PartnerPanel", () => {
     act(() => {
       screen.getByTestId("seed").click();
     });
-    await screen.findByText("Meera is replying…");
+    await screen.findByText("Replying…");
 
     const band = screen.getByRole("banner", { name: "Your partner" });
     expect(band).toHaveClass("flipped");
     const text = band.textContent ?? "";
-    expect(text.indexOf("Sam")).toBeLessThan(text.indexOf("Are you coming to dinner Saturday?"));
+    expect(text.indexOf("Your partner")).toBeLessThan(text.indexOf("Are you coming to dinner Saturday?"));
     expect(text.indexOf("Are you coming to dinner Saturday?")).toBeLessThan(
-      text.indexOf("Meera is replying…"),
+      text.indexOf("Replying…"),
     );
   });
+  it("with no name: label Your partner, Listen, and the exact empty band copy", () => {
+    renderPanel();
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    expect(band.querySelector(".speaker")).toHaveTextContent("Your partner");
+    expect(screen.getByRole("button", { name: "Listen" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Their words will appear here when you press Listen."),
+    ).toBeInTheDocument();
+  });
+
+  it("Add their name opens one inline input; Enter saves and the band, button and history use it", () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: "Add their name" }));
+    const input = screen.getByRole("textbox", { name: "Their name" });
+    fireEvent.change(input, { target: { value: "Ravi" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(screen.queryByRole("textbox", { name: "Their name" })).not.toBeInTheDocument();
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    expect(band.querySelector(".speaker")).toHaveTextContent("Ravi");
+    expect(screen.getByRole("button", { name: "Listen to Ravi" })).toBeInTheDocument();
+    expect(sessionStorage.getItem("tit:partner")).toBe("Ravi");
+  });
+
+  it("Add their name saves on blur and cancels on Escape", () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: "Add their name" }));
+    const input = screen.getByRole("textbox", { name: "Their name" });
+    fireEvent.change(input, { target: { value: "Asha" } });
+    fireEvent.blur(input);
+    expect(screen.getByRole("button", { name: "Listen to Asha" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Change name" }));
+    const again = screen.getByRole("textbox", { name: "Their name" });
+    fireEvent.change(again, { target: { value: "Someone" } });
+    fireEvent.keyDown(again, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "Their name" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listen to Asha" })).toBeInTheDocument();
+    expect(sessionStorage.getItem("tit:partner")).toBe("Asha");
+  });
+
+  it("in the demo the partner is Sam and Listen reads Listen to Sam", () => {
+    render(
+      <SessionProvider>
+        <Seed actions={[{ type: "demo/start" }]} />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    expect(band.querySelector(".speaker")).toHaveTextContent("Sam");
+    expect(screen.getByRole("button", { name: "Listen to Sam" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add their name" })).not.toBeInTheDocument();
+  });
+
+  it("the typed partner box uses their-words copy", () => {
+    delete (window as unknown as Record<string, unknown>).SpeechRecognition;
+    renderPanel();
+    const input = screen.getByRole("textbox", { name: "What they say" });
+    expect(input).toHaveAttribute("placeholder", "Type what they say, then press Enter");
+  });
+
 });

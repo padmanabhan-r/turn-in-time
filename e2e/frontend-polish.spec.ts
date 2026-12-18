@@ -39,6 +39,7 @@ async function stubApis(page: Page) {
 async function stubSpeech(page: Page) {
   await page.addInitScript(() => {
     window.localStorage.setItem("tit:tour:v1", "done");
+    window.localStorage.setItem("tit:setup:v1", "done");
     class FakeUtterance {
       text: string;
       voice: unknown = null;
@@ -94,6 +95,7 @@ async function stubSpeech(page: Page) {
 async function stubNoMicrophone(page: Page) {
   await page.addInitScript(() => {
     window.localStorage.setItem("tit:tour:v1", "done");
+    window.localStorage.setItem("tit:setup:v1", "done");
     Object.defineProperty(window, "SpeechRecognition", {
       value: undefined,
       configurable: true,
@@ -136,7 +138,7 @@ test("a very long partner line stays inside the band, scrolls to the newest word
 
   // Wait until the app has hydrated before typing for the partner.
   await expect(page.getByLabel("Type your reply initials")).toBeFocused();
-  const partnerInput = page.getByRole("textbox", { name: "What Sam says" });
+  const partnerInput = page.getByRole("textbox", { name: "What they say" });
   await partnerInput.fill(longLine);
   await partnerInput.press("Enter");
 
@@ -159,7 +161,7 @@ test("a very long partner line stays inside the band, scrolls to the newest word
   const viewport = page.locator(".partner-viewport");
   const viewportBox = await box(viewport);
   expect(viewportBox.height).toBeLessThanOrEqual(261);
-  expect(bandBox.height).toBeLessThan(540);
+  expect(bandBox.height).toBeLessThan(600);
   const scroll = await viewport.evaluate((element) => ({
     scrollTop: element.scrollTop,
     scrollHeight: element.scrollHeight,

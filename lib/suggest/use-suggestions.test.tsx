@@ -1,10 +1,16 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEMO_PROFILE } from "@/lib/profile/demo-persona";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
 import type { Action } from "@/lib/session/reducer";
 import { useSuggestions } from "@/lib/suggest/use-suggestions";
 
 const fetchMock = vi.fn();
+
+vi.mock("idb-keyval", () => ({
+  get: vi.fn(async () => DEMO_PROFILE),
+  set: vi.fn(async () => {}),
+}));
 
 function Probe() {
   const { state } = useSession();
@@ -50,7 +56,7 @@ function Harness() {
 
 function renderHarness() {
   render(
-    <SessionProvider>
+    <SessionProvider initialProfile={DEMO_PROFILE}>
       <Harness />
     </SessionProvider>,
   );

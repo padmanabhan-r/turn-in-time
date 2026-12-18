@@ -5,14 +5,14 @@ import type { Profile } from "@/lib/contract";
 
 // The profile lives in the browser's IndexedDB. Nothing here touches the
 // network. When storage is unavailable (a private window, for instance) the
-// app runs on the in-memory demo profile and says so.
+// app runs on the in-memory starter profile and says so.
 
 import { DEMO_PROFILE as PERSONA } from "@/lib/profile/demo-persona";
+import { starterProfile } from "@/lib/profile/starter";
 
 export const PROFILE_KEY = "turn-in-time.profile";
 
-// The invented demo persona; re-exported so the editor can offer it as the
-// reset target.
+// The invented demo persona, used only while the demo conversation is on.
 export const DEMO_PROFILE: Profile = PERSONA;
 
 export class ImportError extends Error {
@@ -54,15 +54,19 @@ function normalizeProfile(profile: Profile): Profile {
   };
 }
 
-export async function loadProfile(): Promise<{ profile: Profile; persisted: boolean }> {
+export async function loadProfile(): Promise<{
+  profile: Profile;
+  persisted: boolean;
+  isNew: boolean;
+}> {
   try {
     const saved = await get<Profile>(PROFILE_KEY);
     if (saved && isValidProfile(saved)) {
-      return { profile: saved, persisted: true };
+      return { profile: saved, persisted: true, isNew: false };
     }
-    return { profile: DEMO_PROFILE, persisted: true };
+    return { profile: starterProfile(), persisted: true, isNew: true };
   } catch {
-    return { profile: DEMO_PROFILE, persisted: false };
+    return { profile: starterProfile(), persisted: false, isNew: true };
   }
 }
 

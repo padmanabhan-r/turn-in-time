@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { isReplying } from "@/lib/input/quick-phrases";
+import { usePartnerLabel } from "@/lib/session/partner";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useInputSettings } from "@/lib/settings/input";
 import { useListener } from "@/lib/speech/listen";
@@ -10,8 +11,6 @@ import { useListener } from "@/lib/speech/listen";
 // table. The microphone listens for them; when voice input is unavailable or
 // denied, the partner types into the box instead. The name label always sits
 // on its own row above the words, never inline with them.
-
-export const PARTNER_NAME = "Sam";
 
 // A partner line the microphone picked up from the app's own speech echoes a
 // user turn spoken moments ago. Compare normalised text (case, punctuation and
@@ -29,7 +28,11 @@ function normaliseLine(text: string): string {
 export function PartnerPanel() {
   const { state, dispatch } = useSession();
   const { settings: input } = useInputSettings();
+  const partner = usePartnerLabel();
   const [draft, setDraft] = useState("");
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const cancelledName = useRef(false);
 
   const listener = useListener({
     onInterim: (text) => dispatch({ type: "partner/interim", text }),
@@ -72,6 +75,27 @@ export function PartnerPanel() {
     setDraft("");
   }
 
+  function saveName() {
+    if (cancelledName.current) {
+      cancelledName.current = false;
+      return;
+    }
+    partner.setName(nameDraft);
+    setEditingName(false);
+  }
+
+  function startNameEdit() {
+    setNameDraft(partner.name);
+    cancelledName.current = false;
+    setEditingName(true);
+  }
+
+  const listenLabel = listener.listening
+    ? "Stop listening"
+    : partner.name
+      ? `Listen to ${partner.name}`
+      : "Listen";
+
   return (
     <header
       className={`band${listener.listening ? " listening" : ""}${voiceOff ? " voice-off" : ""}${input.flip ? " flipped" : ""}`}
@@ -82,7 +106,7 @@ export function PartnerPanel() {
         <div className="band-top">
           <span className="caps speaker">
             {listener.listening && <span className="dot" aria-hidden="true" />}
-            {PARTNER_NAME}
+            {partner.name || "Your partner"}
           </span>
           {voiceOff ? (
             <span className="caps voice-label">Microphone is off</span>
@@ -93,7 +117,7 @@ export function PartnerPanel() {
               aria-pressed={listener.listening}
               onClick={() => (listener.listening ? listener.stop() : listener.start())}
             >
-              {listener.listening ? "Stop listening" : "Listen to Sam"}
+              {listenLabel}
             </button>
           )}
         </div>
@@ -118,8 +142,8 @@ export function PartnerPanel() {
                 type="text"
                 inputMode="text"
                 autoComplete="off"
-                placeholder="Type what Sam says, then press Enter"
-                aria-label="What Sam says"
+                placeholder="Type what they say, then press Enter"
+                aria-label="What they say"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
               />
@@ -132,14 +156,50 @@ export function PartnerPanel() {
               {spoken && interim ? " " : ""}
               {interim && <span className="interim">{interim}</span>}
               {!spoken && !interim && (
-                <span className="interim">What Sam says will appear here.</span>
+                <span className="interim">
+                  Their words will appear here when you press Listen.
+                </span>
               )}
             </p>
           </div>
         )}
 
+        {!state.demoActive && (
+          <div className="partner-name">
+            {editingName ? (
+              <input
+                className="partner-name-input"
+                type="text"
+                maxLength={40}
+                autoFocus
+                aria-label="Their name"
+                placeholder="Their name"
+                value={nameDraft}
+                onChange={(event) => setNameDraft(event.target.value)}
+                onBlur={saveName}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    saveName();
+                  } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    cancelledName.current = true;
+                    setEditingName(false);
+                  }
+                }}
+              />
+            ) : (
+              <button type="button" className="partner-name-button" onClick={startNameEdit}>
+                {partner.name ? "Change name" : "Add their name"}
+              </button>
+            )}
+          </div>
+        )}
+
         {isReplying(state) && (
-          <p className="replying caps">{state.profile.name || "You"} is replying…</p>
+          <p className="replying caps">
+            {state.profile.name ? `${state.profile.name} is replying…` : "Replying…"}
+          </p>
         )}
       </div>
       <div className="band-side">

@@ -105,8 +105,8 @@ export function ReplyList({ choose }: { choose: (text: string) => void }) {
             <>
               <h2>Your replies will appear here.</h2>
               <p>
-                Press Listen so Turn In Time can hear Sam. Then type the first letter of each word
-                you want to say.
+                Press Listen when someone talks to you. Then type the first letter of each word you
+                want to say.
               </p>
               <button
                 type="button"

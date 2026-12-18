@@ -141,7 +141,9 @@ describe("DemoMode", () => {
       expect(spoken.at(-1)?.text).toBe(DEMO_SCRIPT[i]);
     }
 
-    expect(next()).toBeDisabled();
+    // The last line ends the demo and the invitation returns.
+    expect(screen.queryByRole("button", { name: /next line/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /try a conversation/i })).toBeInTheDocument();
   });
 
   it("starting from the tour or empty-state event also plays the first line at once", () => {

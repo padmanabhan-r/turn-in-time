@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { History } from "@/components/History";
+import { savePartnerName } from "@/lib/session/partner";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
 import type { Action } from "@/lib/session/reducer";
 
@@ -28,8 +29,12 @@ function renderHistory(actions: Action[]) {
   });
 }
 
+afterEach(() => {
+  sessionStorage.clear();
+});
+
 describe("History", () => {
-  it("lists turns oldest first, partner and user styled differently (role in aria)", () => {
+  it("lists turns oldest first with Your partner and You, styled differently (role in aria)", () => {
     const actions: Action[] = [
       { type: "partner/final", text: "How was physio this morning?", at: 1000 },
       { type: "user/spoke", text: "Tiring, but I walked to the gate.", at: 2000 },
@@ -40,20 +45,35 @@ describe("History", () => {
     const entries = screen.getAllByRole("listitem");
     expect(entries).toHaveLength(3);
     expect(entries.map((entry) => entry.textContent)).toEqual([
-      "Sam: How was physio this morning?",
+      "Your partner: How was physio this morning?",
       "You: Tiring, but I walked to the gate.",
-      "Sam: Brilliant. Further than last week?",
+      "Your partner: Brilliant. Further than last week?",
     ]);
 
     const user = screen.getByRole("listitem", { name: "You said" });
-    const partners = screen.getAllByRole("listitem", { name: "Sam said" });
+    const partners = screen.getAllByRole("listitem", { name: "Your partner said" });
     expect(partners).toHaveLength(2);
     expect(user).not.toHaveClass("them");
     expect(user).toHaveClass("me");
     expect(partners[0]).toHaveClass("them");
     expect(partners[1]).toHaveClass("them");
-    expect(partners[0].querySelector(".h-who")).toHaveTextContent("Sam:");
+    expect(partners[0].querySelector(".h-who")).toHaveTextContent("Your partner:");
     expect(user.querySelector(".h-who")).toHaveTextContent("You:");
+  });
+
+  it("prefixes partner turns with the name the user gave for this tab", () => {
+    savePartnerName("Ravi");
+    renderHistory([{ type: "partner/final", text: "Tea?", at: 1000 }]);
+    const partner = screen.getByRole("listitem", { name: "Ravi said" });
+    expect(partner).toHaveTextContent("Ravi: Tea?");
+  });
+
+  it("in the demo the partner turns are Sam", () => {
+    renderHistory([
+      { type: "demo/start" },
+      { type: "partner/final", text: "Are you coming to dinner Saturday?", at: 1000 },
+    ]);
+    expect(screen.getByRole("listitem", { name: "Sam said" })).toHaveTextContent("Sam:");
   });
 
   it("shows a quiet empty note before anything is said", () => {

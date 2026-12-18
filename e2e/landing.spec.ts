@@ -95,7 +95,9 @@ test("/app?demo=1 starts the demo on arrival, and /app without it does not", asy
     "Are you coming to dinner Saturday?",
   );
 
+  // A fresh visit to /app without the demo link shows setup, not the demo.
   await page.goto("/app");
-  await expect(page.getByRole("button", { name: "Try a conversation", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Turn In Time" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next line" })).toHaveCount(0);
+  await expect(page.locator(".demo-strip")).toHaveCount(0);
 });

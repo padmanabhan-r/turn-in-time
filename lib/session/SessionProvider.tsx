@@ -12,22 +12,36 @@ import {
   type ReactNode,
 } from "react";
 import type { Profile } from "@/lib/contract";
-import { DEMO_PROFILE, loadProfile, saveProfile } from "@/lib/profile/store";
+import { loadProfile, saveProfile } from "@/lib/profile/store";
+import { SETUP_KEY, starterProfile } from "@/lib/profile/starter";
 import { initialState, reducer, type Action, type SessionState } from "@/lib/session/reducer";
 
 export type SessionContextValue = {
   state: SessionState;
   dispatch: Dispatch<Action>;
   persisted: boolean;
+  loaded: boolean;
   hasSavedProfileChanges: boolean;
+  needsSetup: boolean;
+  completeSetup(profile: Profile): void;
+  openSetup(): void;
   endDemo(): void;
 };
 
-// The screen starts on the demo persona; the saved profile, if there is one,
-// replaces it once loaded.
-export const EMPTY_PROFILE: Profile = DEMO_PROFILE;
+// A new visit starts on the neutral starter profile; a saved profile replaces
+// it once loaded. The demo persona is only used while the demo is running.
+export const EMPTY_PROFILE: Profile = starterProfile();
 
 const SessionContext = createContext<SessionContextValue | null>(null);
+
+function setupDone(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SETUP_KEY) === "done";
+  } catch {
+    return false;
+  }
+}
 
 export function SessionProvider({
   children,
@@ -39,16 +53,18 @@ export function SessionProvider({
   const [state, dispatch] = useReducer(reducer, initialProfile, initialState);
   const [persisted, setPersisted] = useState(true);
   const [loaded, setLoaded] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
   const lastSaved = useRef<Profile | null>(null);
 
   // Load the saved profile once on mount; a missing or unreadable store
-  // falls back to the demo profile.
+  // falls back to the starter profile and marks this as a new visit.
   useEffect(() => {
     let cancelled = false;
-    void loadProfile().then(({ profile, persisted: kept }) => {
+    void loadProfile().then(({ profile, persisted: kept, isNew }) => {
       if (cancelled) return;
       lastSaved.current = profile;
       setPersisted(kept);
+      setNeedsSetup(isNew && !setupDone());
       dispatch({ type: "profile/set", profile, keepDemo: true });
       setLoaded(true);
     });
@@ -66,17 +82,42 @@ export function SessionProvider({
     void saveProfile(state.profile);
   }, [loaded, state.profile, state.demoProfile]);
 
+  const completeSetup = useCallback((profile: Profile) => {
+    lastSaved.current = profile;
+    dispatch({ type: "profile/set", profile });
+    void saveProfile(profile);
+    try {
+      window.localStorage.setItem(SETUP_KEY, "done");
+    } catch {
+      // Storage unavailable: setup still works for this visit.
+    }
+    setNeedsSetup(false);
+  }, []);
+
+  const openSetup = useCallback(() => setNeedsSetup(true), []);
+
   const endDemo = useCallback(() => {
     dispatch({ type: "demo/end" });
   }, []);
 
-  // Whether the user's own profile (not the demo persona) has been saved.
+  // Whether the user's own profile (not the demo persona) has changed from
+  // the neutral starter set.
   const hasSavedProfileChanges =
-    JSON.stringify(state.ownProfile) !== JSON.stringify(DEMO_PROFILE);
+    JSON.stringify(state.ownProfile) !== JSON.stringify(starterProfile());
 
   return (
     <SessionContext.Provider
-      value={{ state, dispatch, persisted, hasSavedProfileChanges, endDemo }}
+      value={{
+        state,
+        dispatch,
+        persisted,
+        loaded,
+        hasSavedProfileChanges,
+        needsSetup,
+        completeSetup,
+        openSetup,
+        endDemo,
+      }}
     >
       {children}
     </SessionContext.Provider>

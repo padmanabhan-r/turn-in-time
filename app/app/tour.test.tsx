@@ -57,6 +57,7 @@ function clickTourButton(name: string) {
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem("tit:setup:v1", "done");
   window.history.replaceState({}, "", "/app");
 });
 

@@ -149,9 +149,10 @@ describe("ReplyList", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Press Listen so Turn In Time can hear Sam. Then type the first letter of each word you want to say.",
+        "Press Listen when someone talks to you. Then type the first letter of each word you want to say.",
       ),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Sam/)).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "No one to talk to? Try a conversation" }),
     ).toBeInTheDocument();

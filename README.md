@@ -136,6 +136,17 @@ and each of Sam's lines carries its time stamp.
 
 ![The partner band turned to face the person across the table](assets/screens/flipped-band.jpg)
 
+## Your first visit
+
+There is no sign-up: the profile lives in this browser and never leaves it. On a first visit to `/app`, a short
+setup explains the product in two sentences and asks for a name, the twelve neutral starter phrases you often say
+(tick or untick any), a few things about you and a voice. "Start talking" saves it and starts the tour; "Skip for
+now" keeps the neutral starter set; "Just looking? Try the demo conversation" starts the demo without saving
+anything. Setup is reachable again from Your profile ("Run setup again"). Outside the demo the partner is "your
+partner" unless you add their name for this tab.
+
+![The first-visit setup screen: the green partner band above the two-sentence introduction, the name field, twelve ticked starter phrases, the optional facts box, the voice picker and Start talking, Skip for now and the demo link](assets/screens/first-visit.jpg)
+
 ## The guided tour
 
 On a first visit to the app, a five-step strip docks above the key strip and spotlights each part of the screen
@@ -168,10 +179,12 @@ on the left and the dock on the right.
 ## Demo mode
 
 For a judge alone at a laptop, "Try a conversation" loads the demo persona and plays Sam's side of a dinner-table
-conversation. When it starts from a click — the aside's button, the empty state's button, the tour's last step or
-the front page's "Try a conversation" — Sam's first line is spoken and shown at once. Arriving at `/app?demo=1`
-waits for Next line, because browsers block speech without a click; the reply area says so and never asks for the
-microphone while the demo is on. The demo never listens and never overwrites your own saved profile.
+conversation. While the demo runs, a strip across the top reads "Demo · You're Meera, at dinner with Sam" with an
+Exit demo button; leaving the demo restores your own profile and partner label. When it starts from a click — the
+aside's button, the empty state's button, the tour's last step, the setup link or the front page's "Try a
+conversation" — Sam's first line is spoken and shown at once. Arriving at `/app?demo=1` waits for Next line,
+because browsers block speech without a click; the reply area says so and never asks for the microphone while the
+demo is on. The demo never listens and never overwrites your own saved profile.
 
 ## Accuracy
 

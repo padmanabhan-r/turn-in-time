@@ -51,6 +51,7 @@ async function phonePage(browser: Browser, size: { width: number; height: number
   });
   await context.addInitScript(() => {
     window.localStorage.setItem("tit:tour:v1", "done");
+    window.localStorage.setItem("tit:setup:v1", "done");
     class FakeUtterance {
       text: string;
       voice: unknown = null;
@@ -152,7 +153,7 @@ test("the empty state shows before the first line and the skeleton only while lo
   await expect(page.getByRole("heading", { name: "Your replies will appear here." })).toBeVisible();
   await expect(
     page.getByText(
-      "Press Listen so Turn In Time can hear Sam. Then type the first letter of each word you want to say.",
+      "Press Listen when someone talks to you. Then type the first letter of each word you want to say.",
     ),
   ).toBeVisible();
   await expect(
@@ -179,6 +180,7 @@ test("at desktop size the empty state also shows before the first line", async (
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.addInitScript(() => {
     window.localStorage.setItem("tit:tour:v1", "done");
+    window.localStorage.setItem("tit:setup:v1", "done");
   });
   await stubApis(page);
   await page.goto("/app");
@@ -195,7 +197,7 @@ test("More opens and returns to the conversation", async ({ browser }) => {
   await page.goto("/app");
 
   const band = page.getByRole("banner", { name: "Your partner" });
-  await expect(band).toContainText("Sam");
+  await expect(band).toContainText("Your partner");
   await expect(band.locator(".wordmark, .wordmark")).toBeHidden();
   await expect(band.locator(".today")).toBeHidden();
 
@@ -228,11 +230,11 @@ test("the band label sits above the words and the dock holds More, Space, Delete
 }) => {
   const { context, page } = await phonePage(browser, { width: 390, height: 844 });
   await page.goto("/app");
-  await expect(page.getByRole("button", { name: "Listen to Sam" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Listen" })).toBeVisible();
 
   const band = page.getByRole("banner", { name: "Your partner" });
   const speaker = await band.locator(".band-top .speaker").boundingBox();
-  const listen = await band.getByRole("button", { name: "Listen to Sam" }).boundingBox();
+  const listen = await band.getByRole("button", { name: "Listen" }).boundingBox();
   const words = await band.locator(".partner").boundingBox();
   expect(speaker).not.toBeNull();
   expect(listen).not.toBeNull();

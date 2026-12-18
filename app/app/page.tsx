@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoMode } from "@/components/DemoMode";
+import { DemoStrip } from "@/components/DemoStrip";
 import { History } from "@/components/History";
 import { KeysSaved } from "@/components/KeysSaved";
 import { MoreView } from "@/components/MoreView";
@@ -12,6 +13,7 @@ import { ProfileEditor } from "@/components/ProfileEditor";
 import { ReplyList } from "@/components/ReplyList";
 import { ScanController } from "@/components/ScanController";
 import { Settings } from "@/components/Settings";
+import { Setup } from "@/components/Setup";
 import { StatusLine } from "@/components/StatusLine";
 import { TourStrip, useTour } from "@/components/Tour";
 import { TypedField } from "@/components/TypedField";
@@ -29,19 +31,31 @@ import { useSuggestions } from "@/lib/suggest/use-suggestions";
 // Each region is filled in by its feature.
 
 export default function Home() {
-  const { state, dispatch, hasSavedProfileChanges } = useSession();
+  const { state, dispatch, loaded, needsSetup, hasSavedProfileChanges } = useSession();
   const { settings } = useSettings();
   const { settings: input } = useInputSettings();
 
-  // The guided tour: starts by itself on the first visit, replayable from the
-  // aside. A visit from the landing page's "Try a conversation" counts as a
-  // demo visit.
+  // The guided tour: starts by itself on the first visit once setup is done,
+  // replayable from the aside. A visit from the landing page's "Try a
+  // conversation" counts as a demo visit.
   const demoVisit =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("demo") === "1";
-  const tour = useTour({ demoVisit, hasSavedProfileChanges });
+  const tour = useTour({
+    demoVisit,
+    hasSavedProfileChanges,
+    setupReady: loaded && (state.demoActive || demoVisit || !needsSetup),
+  });
   const isPhone = useIsPhone();
   const [moreOpen, setMoreOpen] = useState(false);
+  const showSetup = needsSetup && !state.demoActive && !demoVisit;
+
+  // Once the demo has started from /app?demo=1, drop the query parameter so
+  // leaving the demo shows the setup screen when nothing has been saved yet.
+  useEffect(() => {
+    if (!demoVisit || !state.demoActive) return;
+    window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+  }, [demoVisit, state.demoActive]);
 
   // On a phone the More view replaces the work area and the dock; the band
   // stays. The class lets the stylesheet swap them.
@@ -89,8 +103,18 @@ export default function Home() {
 
   const current = state.candidates[0] ?? "";
 
+  if (showSetup) {
+    return (
+      <>
+        <PartnerPanel />
+        <Setup onDone={tour.start} />
+      </>
+    );
+  }
+
   return (
     <ScanController choose={choose} tour={tour}>
+      <DemoStrip />
       <PartnerPanel />
 
       <main>
