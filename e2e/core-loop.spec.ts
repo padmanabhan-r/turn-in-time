@@ -116,7 +116,6 @@ test("the core loop: Try a conversation, type initials, press 1, keys saved clim
 
   // First visit: the invitation is there.
   await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
-  await page.getByRole("button", { name: "Next line" }).click();
   await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
 
   // Type "y i l" on the physical keyboard.
@@ -157,7 +156,6 @@ test("offline: replies still come from the saved phrases and the status says why
   await page.goto("/app");
 
   await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
-  await page.getByRole("button", { name: "Next line" }).click();
   await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
 
   // The network drops mid-conversation, while the user is typing.
@@ -177,7 +175,6 @@ test("one-switch mode: a whole turn with the switch keys only", async ({ page })
   await page.goto("/app");
 
   await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
-  await page.getByRole("button", { name: "Next line" }).click();
   await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
 
   await typeInitials(page, "y i l");

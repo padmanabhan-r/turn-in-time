@@ -36,6 +36,7 @@ class FakeUtterance {
 beforeEach(() => {
   localStorage.clear();
   backing.clear();
+  window.history.replaceState({}, "", "/app");
   spoken = [];
   const voices = [
     { voiceURI: "meeras-voice", name: "Meera", lang: "en-IN" },
@@ -114,20 +115,26 @@ describe("DemoMode", () => {
     expect(probe()).toMatchObject({ name: DEMO_PROFILE.name, phrases: DEMO_PROFILE.phrases.length });
   });
 
-  it("Next line speaks the next partner line and disables at the end", () => {
+  it("starting from a click speaks and shows Sam's first line at once, then Next line plays the rest", () => {
     renderDemo();
     act(() => {
       screen.getByRole("button", { name: /try a conversation/i }).click();
     });
 
+    // The first line is already spoken and in the band.
+    let state = probe();
+    expect(state.turns.filter((turn) => turn.who === "partner")).toHaveLength(1);
+    expect(state.turns.at(-1)).toMatchObject({ who: "partner", text: DEMO_SCRIPT[0] });
+    expect(spoken.at(-1)?.text).toBe(DEMO_SCRIPT[0]);
+
     const next = () => screen.getByRole("button", { name: /next line/i });
     expect(DEMO_SCRIPT.length).toBeGreaterThanOrEqual(6);
 
-    for (let i = 0; i < DEMO_SCRIPT.length; i++) {
+    for (let i = 1; i < DEMO_SCRIPT.length; i++) {
       act(() => {
         next().click();
       });
-      const state = probe();
+      state = probe();
       expect(state.turns.filter((turn) => turn.who === "partner")).toHaveLength(i + 1);
       expect(state.turns.at(-1)).toMatchObject({ who: "partner", text: DEMO_SCRIPT[i] });
       // The partner's line is spoken aloud, in a voice that is not the user's.
@@ -137,6 +144,36 @@ describe("DemoMode", () => {
     expect(next()).toBeDisabled();
   });
 
+  it("starting from the tour or empty-state event also plays the first line at once", () => {
+    renderDemo();
+    act(() => {
+      window.dispatchEvent(new Event("tit:start-demo"));
+    });
+    const state = probe();
+    expect(state.turns.filter((turn) => turn.who === "partner")).toHaveLength(1);
+    expect(state.turns.at(-1)).toMatchObject({ who: "partner", text: DEMO_SCRIPT[0] });
+    expect(spoken.at(-1)?.text).toBe(DEMO_SCRIPT[0]);
+  });
+
+  it("on /app?demo=1 the first line waits for Next line, which speaks it", async () => {
+    window.history.replaceState({}, "", "/app?demo=1");
+    renderDemo();
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /next line/i })).toBeInTheDocument(),
+    );
+    // Nothing is spoken without a click, and no partner line has arrived yet.
+    expect(spoken).toHaveLength(0);
+    expect(probe().turns.filter((turn) => turn.who === "partner")).toHaveLength(0);
+
+    act(() => {
+      screen.getByRole("button", { name: /next line/i }).click();
+    });
+    const state = probe();
+    expect(state.turns.at(-1)).toMatchObject({ who: "partner", text: DEMO_SCRIPT[0] });
+    expect(spoken.at(-1)?.text).toBe(DEMO_SCRIPT[0]);
+  });
+
   it("works with no microphone and no speech synthesis", () => {
     delete (window as unknown as Record<string, unknown>).speechSynthesis;
     delete (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance;
@@ -144,9 +181,6 @@ describe("DemoMode", () => {
 
     act(() => {
       screen.getByRole("button", { name: /try a conversation/i }).click();
-    });
-    act(() => {
-      screen.getByRole("button", { name: /next line/i }).click();
     });
     expect(probe().turns.at(-1)).toMatchObject({
       who: "partner",
@@ -180,7 +214,7 @@ describe("DemoMode", () => {
     });
     expect(probe().name).toBe(DEMO_PROFILE.name);
 
-    for (let i = 0; i < DEMO_SCRIPT.length; i++) {
+    for (let i = 1; i < DEMO_SCRIPT.length; i++) {
       act(() => {
         screen.getByRole("button", { name: /next line/i }).click();
       });
@@ -196,6 +230,7 @@ describe("DemoMode", () => {
     act(() => {
       screen.getByRole("button", { name: /try a conversation/i }).click();
     });
+    expect(spoken.at(-1)?.voice).toMatchObject({ voiceURI: "sams-voice" });
     act(() => {
       screen.getByRole("button", { name: /next line/i }).click();
     });

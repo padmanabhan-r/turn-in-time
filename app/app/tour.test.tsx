@@ -167,6 +167,9 @@ describe("guided tour", () => {
     await waitFor(() => expect(tourStrip()).toBeNull());
     expect(localStorage.getItem(TOUR_KEY)).toBe("done");
     expect(screen.getByRole("button", { name: "Next line" })).toBeInTheDocument();
+    expect(screen.getByRole("banner", { name: "Your partner" })).toHaveTextContent(
+      "Are you coming to dinner Saturday?",
+    );
   });
 
   it("step 5 says Done when the user has saved profile changes", async () => {
