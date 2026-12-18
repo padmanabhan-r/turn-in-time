@@ -11,6 +11,7 @@ export type SessionState = {
   turns: Turn[];
   partnerInterim: string;
   typed: string;
+  wordOpen: boolean;
   keysPressed: number;
   candidates: string[];
   candidateSource: "live" | "fallback" | "none";
@@ -30,7 +31,7 @@ export type Action =
   | { type: "demo/end" }
   | { type: "partner/interim"; text: string }
   | { type: "partner/final"; text: string; at: number }
-  | { type: "typed/set"; text: string; countsAsKey: boolean }
+  | { type: "typed/set"; text: string; countsAsKey: boolean; wordOpen?: boolean }
   | { type: "candidates/set"; list: string[]; source: "live" | "fallback" }
   | { type: "candidate/at"; index: number; text: string }
   | { type: "recall/set"; phrases: string[] }
@@ -45,6 +46,7 @@ export function initialState(profile: Profile): SessionState {
     turns: [],
     partnerInterim: "",
     typed: "",
+    wordOpen: false,
     keysPressed: 0,
     candidates: [],
     candidateSource: "none",
@@ -123,6 +125,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return {
         ...s,
         typed: a.text,
+        wordOpen: a.wordOpen ?? false,
         keysPressed: s.keysPressed + (a.countsAsKey ? 1 : 0),
       };
 
@@ -149,6 +152,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
         ...s,
         turns: [...s.turns, { who: "user", text: a.text, at: a.at }],
         typed: "",
+        wordOpen: false,
         keysPressed: 0,
         candidates: [],
         candidateSource: "none",

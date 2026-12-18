@@ -100,6 +100,7 @@ and each of Sam's lines carries its time stamp.
    partner types their line into the band instead.
 2. **Type a few letters.** Each key adds a letter to the monogram, with no system keyboard covering the screen. The
    same letters can come from a physical keyboard, the on-screen keys, or one switch. A space shows as a visible gap.
+   To add a whole word, press Space, type the word, then press Space again: Space, a word, Space.
 3. **Hold the turn if you need to.** The moment you start typing, the band says you are replying. Five quick
    phrases — "Yes.", "No.", "One moment, I'm answering.", "Could you say that again?", "Not that one." — are one tap
    away, and speaking one leaves your draft exactly where it was.

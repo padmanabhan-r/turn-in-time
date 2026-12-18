@@ -28,20 +28,39 @@ export function OnScreenKeys() {
       : null;
   const openGroup = KEY_GROUPS.find((group) => group.id === (openId ?? scanOpenId));
 
+  const typedInput = { text: state.typed, wordOpen: state.wordOpen };
+
   function typeLetter(letter: string) {
-    dispatch({ type: "typed/set", text: appendLetter(state.typed, letter), countsAsKey: true });
+    const next = appendLetter(typedInput, letter);
+    dispatch({
+      type: "typed/set",
+      text: next.text,
+      wordOpen: next.wordOpen,
+      countsAsKey: true,
+    });
     requestTypedFocus();
   }
 
   function typeSpace() {
-    dispatch({ type: "typed/set", text: appendSpace(state.typed), countsAsKey: true });
+    const next = appendSpace(typedInput);
+    dispatch({
+      type: "typed/set",
+      text: next.text,
+      wordOpen: next.wordOpen,
+      countsAsKey: true,
+    });
     requestTypedFocus();
   }
 
   function typeDelete() {
-    const next = deleteLast(state.typed);
+    const next = deleteLast(typedInput);
     if (next !== null) {
-      dispatch({ type: "typed/set", text: next, countsAsKey: true });
+      dispatch({
+        type: "typed/set",
+        text: next.text,
+        wordOpen: next.wordOpen,
+        countsAsKey: true,
+      });
       requestTypedFocus();
     }
   }

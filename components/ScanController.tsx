@@ -133,7 +133,7 @@ export function ScanController({
   const [position, setPosition] = useState<ScanPosition | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
 
-  const { candidates, typed } = state;
+  const { candidates, typed, wordOpen } = state;
   const scanning = settings.scan;
   const activePosition: ScanPosition | null = scanning ? position ?? START : null;
   const tourStep = tour?.step ?? null;
@@ -218,38 +218,63 @@ export function ScanController({
     }
     if (group.kind === "letters") {
       const count = group.letters.length;
+      const current = { text: typed, wordOpen };
       if (pos.item < count) {
+        const next = appendLetter(current, group.letters[pos.item]);
         dispatch({
           type: "typed/set",
-          text: appendLetter(typed, group.letters[pos.item]),
+          text: next.text,
+          wordOpen: next.wordOpen,
           countsAsKey: true,
         });
         requestTypedFocus();
       } else if (pos.item === count) {
         setPosition({ level: "group", groupId: group.id, item: 0 });
       } else if (pos.item === count + 1) {
-        dispatch({ type: "typed/set", text: appendSpace(typed), countsAsKey: true });
+        const next = appendSpace(current);
+        dispatch({
+          type: "typed/set",
+          text: next.text,
+          wordOpen: next.wordOpen,
+          countsAsKey: true,
+        });
         requestTypedFocus();
       } else {
-        const next = deleteLast(typed);
+        const next = deleteLast(current);
         if (next !== null) {
-          dispatch({ type: "typed/set", text: next, countsAsKey: true });
+          dispatch({
+            type: "typed/set",
+            text: next.text,
+            wordOpen: next.wordOpen,
+            countsAsKey: true,
+          });
           requestTypedFocus();
         }
       }
       return;
     }
     if (group.kind === "space") {
-      dispatch({ type: "typed/set", text: appendSpace(typed), countsAsKey: true });
+      const next = appendSpace({ text: typed, wordOpen });
+      dispatch({
+        type: "typed/set",
+        text: next.text,
+        wordOpen: next.wordOpen,
+        countsAsKey: true,
+      });
       requestTypedFocus();
       return;
     }
-    const next = deleteLast(typed);
+    const next = deleteLast({ text: typed, wordOpen });
     if (next !== null) {
-      dispatch({ type: "typed/set", text: next, countsAsKey: true });
+      dispatch({
+        type: "typed/set",
+        text: next.text,
+        wordOpen: next.wordOpen,
+        countsAsKey: true,
+      });
       requestTypedFocus();
     }
-  }, [activePosition, candidates, typed, choose, dispatch, groups, tour]);
+  }, [activePosition, candidates, typed, wordOpen, choose, dispatch, groups, tour]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

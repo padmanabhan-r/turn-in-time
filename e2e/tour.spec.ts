@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const STEPS = [
   "This is your partner's side. Press Listen and their words appear here, large enough to read across the table.",
-  "Type the first letter of each word you mean. Y I L can become “Yes, I'd love to.” Whole words work too.",
+  "Type the first letter of each word you mean. Y I L can become “Yes, I'd love to.” Whole words work too: Space, a word, Space adds one.",
   "Five full replies, in your own phrasing. The copper letters show why each one fits. Tap one, or press 1 to 5.",
   "Need a moment? These hold your turn without typing a thing.",
   "Speak says the top reply aloud. Nothing is ever spoken until you choose. Ready to try it?",
