@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { START_DEMO_EVENT } from "@/components/DemoMode";
+import { NEXT_DEMO_EVENT, START_DEMO_EVENT } from "@/components/DemoMode";
 import { useScanHighlight } from "@/components/ScanController";
 import { REPLIES_GROUP_ID } from "@/lib/input/key-groups";
 import { keysSaved } from "@/lib/keys/keys-saved";
@@ -74,11 +74,12 @@ function replyText(text: string, typed: string): ReactNode {
 export function ReplyList({ choose }: { choose: (text: string) => void }) {
   const { state, dispatch } = useSession();
   const scan = useScanHighlight();
-  const { candidates, typed, keysPressed, status, turns } = state;
+  const { candidates, typed, keysPressed, status, turns, demoActive } = state;
   const exact = typed.trim();
 
   // Before the first partner line or typed letter the reply area explains
-  // itself instead of showing grey bars.
+  // itself instead of showing grey bars. While the demo is on, it waits for
+  // the first line instead of asking for the microphone.
   const hasPartnerLine = turns.some((turn) => turn.who === "partner");
   const hasCandidates = candidates.some((text) => Boolean(text));
   const empty = !hasPartnerLine && exact === "" && !hasCandidates;
@@ -88,19 +89,35 @@ export function ReplyList({ choose }: { choose: (text: string) => void }) {
     return (
       <div className="reply-area" data-tour="replies">
         <div className="empty">
-          <h2>Your replies will appear here.</h2>
-          <p>
-            Press Listen so Turn In Time can hear Sam. Then type the first letter of each word you
-            want to say.
-          </p>
-          <button
-            type="button"
-            className="outline"
-            data-dwell
-            onClick={() => window.dispatchEvent(new Event(START_DEMO_EVENT))}
-          >
-            No one to talk to? Try a conversation
-          </button>
+          {demoActive ? (
+            <>
+              <h2>Sam is ready. Press Next line to hear his first line.</h2>
+              <button
+                type="button"
+                className="next-line"
+                data-dwell
+                onClick={() => window.dispatchEvent(new Event(NEXT_DEMO_EVENT))}
+              >
+                Next line
+              </button>
+            </>
+          ) : (
+            <>
+              <h2>Your replies will appear here.</h2>
+              <p>
+                Press Listen so Turn In Time can hear Sam. Then type the first letter of each word
+                you want to say.
+              </p>
+              <button
+                type="button"
+                className="outline"
+                data-dwell
+                onClick={() => window.dispatchEvent(new Event(START_DEMO_EVENT))}
+              >
+                No one to talk to? Try a conversation
+              </button>
+            </>
+          )}
         </div>
       </div>
     );

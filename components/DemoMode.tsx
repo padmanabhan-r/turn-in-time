@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { DEMO_SCRIPT } from "@/lib/demo/script";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useSettings } from "@/lib/speech/settings";
@@ -12,8 +12,13 @@ import { useSettings } from "@/lib/speech/settings";
 // box stay available throughout. The invitation stays available, so a
 // returning visitor can replay the conversation from the start.
 
-// Fired by the tour's final button to start the demo from anywhere on the page.
+// Fired by the tour's final button and the empty state to start the demo
+// from anywhere on the page.
 export const START_DEMO_EVENT = "tit:start-demo";
+
+// Fired by the demo's empty-state button in the reply area to play the next
+// line through the same path as the aside's Next line button.
+export const NEXT_DEMO_EVENT = "tit:demo-next";
 
 function speakPartnerLine(text: string, userVoiceURI: string): void {
   if (
@@ -40,23 +45,35 @@ export function DemoMode({ autoStart = true }: { autoStart?: boolean } = {}) {
   const started = state.demoActive;
   const nextIndex = state.demoNextIndex;
 
-  function start() {
-    // The demo persona is for this session only; the user's own saved profile
-    // is never overwritten by it.
+  // Play one partner line: speak it, show it in the band, and move on. The
+  // last line ends the demo and hands the user's own profile back.
+  const playLine = useCallback(
+    (index: number) => {
+      const line = DEMO_SCRIPT[index];
+      if (!line) return;
+      speakPartnerLine(line, settings.voiceURI);
+      dispatch({ type: "partner/final", text: line, at: Date.now() });
+      dispatch({ type: "demo/advance" });
+      if (index + 1 >= DEMO_SCRIPT.length) dispatch({ type: "demo/end" });
+    },
+    [dispatch, settings.voiceURI],
+  );
+
+  // Starting from a click is a user gesture, so the first line is spoken and
+  // shown at once. The demo persona is for this session only; the user's own
+  // saved profile is never overwritten by it.
+  const start = useCallback(() => {
     dispatch({ type: "demo/start" });
-  }
+    playLine(0);
+  }, [dispatch, playLine]);
 
   function nextLine() {
-    const line = DEMO_SCRIPT[nextIndex];
-    if (!line) return;
-    speakPartnerLine(line, settings.voiceURI);
-    dispatch({ type: "partner/final", text: line, at: Date.now() });
-    dispatch({ type: "demo/advance" });
-    if (nextIndex + 1 >= DEMO_SCRIPT.length) dispatch({ type: "demo/end" });
+    playLine(nextIndex);
   }
 
   // Arriving from the landing page's "Try a conversation" (/app?demo=1)
-  // starts the demo at once, exactly as the button in the app does. The
+  // starts the demo at once, exactly as the button in the app does. Browsers
+  // block speech without a click, so the first line waits for Next line. The
   // start waits a tick so the first render matches the server's.
   useEffect(() => {
     if (!autoStart) return;
@@ -65,14 +82,22 @@ export function DemoMode({ autoStart = true }: { autoStart?: boolean } = {}) {
     return () => window.clearTimeout(id);
   }, [dispatch, autoStart]);
 
-  // The tour's final button asks for the demo to start.
+  // The tour's final button and the empty state ask for the demo to start.
   useEffect(() => {
-    function onStart() {
-      dispatch({ type: "demo/start" });
+    window.addEventListener(START_DEMO_EVENT, start);
+    return () => window.removeEventListener(START_DEMO_EVENT, start);
+  }, [start]);
+
+  // The reply area's empty-state Next line button plays the next line.
+  useEffect(() => {
+    function onNext() {
+      const line = DEMO_SCRIPT[nextIndex];
+      if (!line) return;
+      playLine(nextIndex);
     }
-    window.addEventListener(START_DEMO_EVENT, onStart);
-    return () => window.removeEventListener(START_DEMO_EVENT, onStart);
-  }, [dispatch]);
+    window.addEventListener(NEXT_DEMO_EVENT, onNext);
+    return () => window.removeEventListener(NEXT_DEMO_EVENT, onNext);
+  }, [nextIndex, playLine]);
 
   if (!started) {
     return (

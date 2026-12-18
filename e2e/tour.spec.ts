@@ -88,6 +88,10 @@ test("Next walks all five steps with the right target spotlit, and step 5 starts
 
   await expect(page.locator(".tour")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Next line" })).toBeVisible();
+  // Starting from the tour's last step is a click, so Sam's first line plays at once.
+  await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(
+    "Are you coming to dinner Saturday?",
+  );
   expect(
     await page.evaluate(() => window.localStorage.getItem("tit:tour:v1")),
   ).toBe("done");
@@ -134,4 +138,7 @@ test("with ?demo=1 step 5 starts the demo", async ({ page }) => {
 
   await expect(page.locator(".tour")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Next line" })).toBeVisible();
+  await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(
+    "Are you coming to dinner Saturday?",
+  );
 });

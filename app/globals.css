@@ -2175,6 +2175,20 @@ html:has(> body > .landing) {
   background: var(--paper-sunk);
 }
 
+.empty .next-line {
+  margin-top: 20px;
+  min-height: var(--hit-min);
+  padding: 0 22px;
+  border-radius: var(--radius-key);
+  background: var(--stock);
+  color: var(--on-stock);
+  font: 700 18px/1 var(--font-sentence);
+}
+
+.empty .next-line:hover {
+  background: var(--stock-raised);
+}
+
 .status-phone,
 .more {
   display: none;

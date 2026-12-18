@@ -70,7 +70,19 @@ test("at 390x844 the green lane shows on the first screen", async ({ page }) => 
 
 test("/app?demo=1 starts the demo on arrival, and /app without it does not", async ({ page }) => {
   await page.goto("/app?demo=1");
-  await expect(page.getByRole("button", { name: "Next line" })).toBeVisible();
+  // Browsers block speech without a click, so the demo waits for Next line.
+  await expect(
+    page.getByRole("heading", { name: "Sam is ready. Press Next line to hear his first line." }),
+  ).toBeVisible();
+  await expect(page.locator(".empty").getByText(/Press Listen/)).toHaveCount(0);
+  const next = page.locator(".empty .next-line");
+  await expect(next).toBeVisible();
+  const nextBox = await next.boundingBox();
+  expect(nextBox!.height).toBeGreaterThanOrEqual(56);
+  await next.click();
+  await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(
+    "Are you coming to dinner Saturday?",
+  );
 
   await page.goto("/app");
   await expect(page.getByRole("button", { name: "Try a conversation", exact: true })).toBeVisible();

@@ -146,8 +146,14 @@ describe("choose, in the page", () => {
       </SessionProvider>,
     );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Next line" })).toBeInTheDocument(),
+      expect(
+        screen.getByRole("heading", {
+          name: "Sam is ready. Press Next line to hear his first line.",
+        }),
+      ).toBeInTheDocument(),
     );
+    expect(screen.getAllByRole("button", { name: "Next line" }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Press Listen/)).not.toBeInTheDocument();
     first.unmount();
 
     window.history.replaceState({}, "", "/app");

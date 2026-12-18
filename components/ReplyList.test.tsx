@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { START_DEMO_EVENT } from "@/components/DemoMode";
+import { NEXT_DEMO_EVENT, START_DEMO_EVENT } from "@/components/DemoMode";
 import { ReplyList } from "@/components/ReplyList";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
 import type { Action } from "@/lib/session/reducer";
@@ -167,6 +167,30 @@ describe("ReplyList", () => {
       expect(listener).toHaveBeenCalledTimes(1);
     } finally {
       window.removeEventListener(START_DEMO_EVENT, listener);
+    }
+  });
+
+  it("while the demo waits for its first line, the empty state says Sam is ready and offers Next line", () => {
+    const listener = vi.fn();
+    window.addEventListener(NEXT_DEMO_EVENT, listener);
+    try {
+      renderList([{ type: "demo/start" }]);
+      act(() => {
+        screen.getByTestId("seed").click();
+      });
+      expect(
+        screen.getByRole("heading", { name: "Sam is ready. Press Next line to hear his first line." }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Press Listen/)).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "No one to talk to? Try a conversation" }),
+      ).not.toBeInTheDocument();
+      const next = screen.getByRole("button", { name: "Next line" });
+      expect(next).toHaveClass("next-line");
+      fireEvent.click(next);
+      expect(listener).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener(NEXT_DEMO_EVENT, listener);
     }
   });
 

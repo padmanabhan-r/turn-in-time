@@ -223,7 +223,6 @@ test("the typed field shows a caret only when focused, invites typing when not, 
 
   // A new partner line brings focus back to the typed field.
   await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
-  await page.getByRole("button", { name: "Next line" }).click();
   await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
   await expect(field).toBeFocused();
 
@@ -334,7 +333,6 @@ test("sidebar sections are separate blocks with headings, collapsible panels and
 
   // Play a turn and check the conversation names both speakers.
   await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
-  await page.getByRole("button", { name: "Next line" }).click();
   await page.keyboard.press("y");
   await page.getByRole("list", { name: "Replies" }).getByRole("button", { name: /Yes, I'd love to\./ }).click();
   const history = page.locator(".history");
@@ -364,7 +362,6 @@ test("no horizontal scroll or overlap at laptop sizes and under zoom", async ({ 
     const phone = size.width <= 900;
     if (!phone) {
       await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
-      await page.getByRole("button", { name: "Next line" }).click();
       await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
     }
 
