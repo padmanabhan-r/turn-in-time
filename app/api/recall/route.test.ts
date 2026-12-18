@@ -83,4 +83,35 @@ describe("POST /api/recall", () => {
     const { status } = await post({ partner: 42 });
     expect(status).toBe(400);
   });
+
+  it("an unreadable recent entry answers 502 instead of throwing", async () => {
+    const { status } = await post({ ...request, recent: [null] });
+    expect(status).toBe(502);
+    expect(rerankMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects oversized inputs with 400", async () => {
+    const long = "a".repeat(301);
+    expect((await post({ ...request, phrases: Array.from({ length: 301 }, (_, i) => ({ id: `p-${i}`, text: "Hi." })) })).status).toBe(400);
+    expect((await post({ ...request, phrases: [{ id: "p-0", text: long }] })).status).toBe(400);
+    expect((await post({ ...request, recent: Array.from({ length: 11 }, () => ({ who: "partner", text: "Hi.", at: 1 })) })).status).toBe(400);
+    expect(rerankMock).not.toHaveBeenCalled();
+  });
+
+  it("rate limits one visitor to 30 calls in 10 s", async () => {
+    rerankMock.mockResolvedValue([]);
+    const call = () =>
+      POST(
+        new Request("http://local/api/recall", {
+          method: "POST",
+          headers: { "x-forwarded-for": "198.51.100.7, 10.0.0.1" },
+          body: JSON.stringify(request),
+        }),
+      );
+
+    for (let i = 0; i < 30; i++) {
+      expect((await call()).status).toBe(200);
+    }
+    expect((await call()).status).toBe(429);
+  });
 });

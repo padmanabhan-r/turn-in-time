@@ -82,6 +82,23 @@ describe("POST /api/suggest", () => {
     const { status } = await post({ typed: 42 });
     expect(status).toBe(400);
   });
+
+  it("rejects oversized inputs with 400", async () => {
+    const long = "a".repeat(301);
+    const cases = [
+      { ...validRequest, typed: "a".repeat(201) },
+      { ...validRequest, profile: { ...validRequest.profile, facts: Array.from({ length: 21 }, () => "fact") } },
+      { ...validRequest, profile: { ...validRequest.profile, facts: [long] } },
+      { ...validRequest, recalled: Array.from({ length: 21 }, () => "phrase") },
+      { ...validRequest, recalled: [long] },
+      { ...validRequest, recent: Array.from({ length: 11 }, () => ({ who: "partner", text: "Hi.", at: 1 })) },
+    ];
+    for (const body of cases) {
+      const { status } = await post(body);
+      expect(status).toBe(400);
+    }
+    expect(chatStreamMock).not.toHaveBeenCalled();
+  });
 });
 
 describe("POST /api/suggest rate limit", () => {
