@@ -16,10 +16,11 @@ export type SessionState = {
   recalled: string[];
   savedTotal: number;
   lastSaved: number;
+  demoProfile: boolean;
 };
 
 export type Action =
-  | { type: "profile/set"; profile: Profile }
+  | { type: "profile/set"; profile: Profile; sessionOnly?: boolean }
   | { type: "partner/interim"; text: string }
   | { type: "partner/final"; text: string; at: number }
   | { type: "typed/set"; text: string; countsAsKey: boolean }
@@ -43,6 +44,7 @@ export function initialState(profile: Profile): SessionState {
     recalled: [],
     savedTotal: 0,
     lastSaved: 0,
+    demoProfile: false,
   };
 }
 
@@ -65,7 +67,7 @@ function addPhrase(phrases: Profile["phrases"], text: string): Profile["phrases"
 export function reducer(s: SessionState, a: Action): SessionState {
   switch (a.type) {
     case "profile/set":
-      return { ...s, profile: a.profile };
+      return { ...s, profile: a.profile, demoProfile: a.sessionOnly === true };
 
     case "partner/interim":
       return { ...s, partnerInterim: a.text };

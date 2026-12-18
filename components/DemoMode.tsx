@@ -33,13 +33,15 @@ function speakPartnerLine(text: string, userVoiceURI: string): void {
 }
 
 export function DemoMode() {
-  const { dispatch } = useSession();
+  const { dispatch, endDemo } = useSession();
   const { settings } = useSettings();
   const [started, setStarted] = useState(false);
   const [nextIndex, setNextIndex] = useState(0);
 
   function start() {
-    dispatch({ type: "profile/set", profile: DEMO_PROFILE });
+    // The demo persona is for this session only; the user's own saved profile
+    // is never overwritten by it.
+    dispatch({ type: "profile/set", profile: DEMO_PROFILE, sessionOnly: true });
     setStarted(true);
     setNextIndex(0);
   }
@@ -50,6 +52,7 @@ export function DemoMode() {
     speakPartnerLine(line, settings.voiceURI);
     dispatch({ type: "partner/final", text: line, at: Date.now() });
     setNextIndex(nextIndex + 1);
+    if (nextIndex + 1 >= DEMO_SCRIPT.length) endDemo();
   }
 
   if (!started) {
