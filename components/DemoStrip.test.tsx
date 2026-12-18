@@ -76,7 +76,7 @@ describe("DemoStrip", () => {
     );
     await waitFor(() => expect(probe().name).toBe("Asha"));
     expect(
-      screen.queryByRole("region", { name: "Demo conversation" }),
+      screen.queryByRole("region", { name: "Demo mode" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Exit demo" })).not.toBeInTheDocument();
   });
@@ -102,7 +102,7 @@ describe("DemoStrip", () => {
       screen.getByRole("button", { name: "seed" }).click();
     });
 
-    expect(screen.getByRole("region", { name: "Demo conversation" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Demo mode" })).toBeInTheDocument();
     expect(
       screen.getByText("Demo · You're Meera, at dinner with Sam"),
     ).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("DemoStrip", () => {
     fireEvent.click(screen.getByRole("button", { name: "Exit demo" }));
 
     expect(
-      screen.queryByRole("region", { name: "Demo conversation" }),
+      screen.queryByRole("region", { name: "Demo mode" }),
     ).not.toBeInTheDocument();
     expect(band.querySelector(".speaker")).toHaveTextContent("Your partner");
     expect(band).toHaveTextContent("Asha is replying…");

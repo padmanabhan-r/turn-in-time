@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // "Show me around": the five-step tour on the first visit to /app.
 
 const STEPS = [
-  "This is Sam's side. Press Listen and his words appear here, large enough to read across the table.",
+  "This is your partner's side. Press Listen and their words appear here, large enough to read across the table.",
   "Type the first letter of each word you mean. Y I L can become “Yes, I'd love to.” Whole words work too.",
   "Five full replies, in your own phrasing. The copper letters show why each one fits. Tap one, or press 1 to 5.",
   "Need a moment? These hold your turn without typing a thing.",
@@ -14,6 +14,7 @@ const TARGETS = ["band", "typed", "replies", "quick", "speak"];
 
 async function stubSpeech(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("tit:setup:v1", "done");
     class FakeUtterance {
       text: string;
       voice: unknown = null;

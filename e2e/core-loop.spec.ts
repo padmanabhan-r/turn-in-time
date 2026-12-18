@@ -45,6 +45,7 @@ async function stubApis(page: Page) {
 async function stubSpeech(page: Page) {
   await page.addInitScript(() => {
     window.localStorage.setItem("tit:tour:v1", "done");
+    window.localStorage.setItem("tit:setup:v1", "done");
     class FakeUtterance {
       text: string;
       voice: unknown = null;
@@ -140,11 +141,12 @@ test("the core loop: Try a conversation, type initials, press 1, keys saved clim
   await expect(page.getByText(/Keys saved:/)).toContainText("9 this turn");
   await expect(page.getByText(/Keys saved:/)).toContainText("9 today");
 
-  // The whole script plays out; the button then disables.
+  // The whole script plays out; the last line ends the demo and the invitation returns.
   for (let i = 0; i < 5; i++) {
     await page.getByRole("button", { name: "Next line" }).click();
   }
-  await expect(page.getByRole("button", { name: "Next line" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Next line" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Try a conversation", exact: true })).toBeVisible();
 });
 
 test("offline: replies still come from the saved phrases and the status says why", async ({
@@ -153,9 +155,10 @@ test("offline: replies still come from the saved phrases and the status says why
 }) => {
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/app");
+  // The demo carries the persona's saved phrases, so offline matching has them.
+  await page.goto("/app?demo=1");
 
-  await page.getByRole("button", { name: "Try a conversation", exact: true }).click();
+  await page.locator(".empty .next-line").click();
   await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
 
   // The network drops mid-conversation, while the user is typing.

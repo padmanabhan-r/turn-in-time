@@ -10,7 +10,7 @@ export function DemoStrip() {
   if (!state.demoActive) return null;
 
   return (
-    <div className="demo-strip" role="region" aria-label="Demo conversation">
+    <div className="demo-strip" role="region" aria-label="Demo mode">
       <span className="caps demo-strip-label">
         {"Demo · You're Meera, at dinner with Sam"}
       </span>
