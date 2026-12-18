@@ -209,7 +209,8 @@ test("the typed field shows a caret only when focused, invites typing when not, 
   expect(afterSpace.x).toBeGreaterThan(beforeSpace.x + 5);
   await page.keyboard.press("i");
   await page.keyboard.press("Space");
-  await expect(page.locator(".space-mark")).toHaveCount(2);
+  await expect(page.locator(".mono .initial")).toHaveCount(2);
+  await expect(page.locator(".space-mark")).toHaveCount(1);
 
   // Blurred: no caret, a clear prompt instead.
   await page.locator(".wordmark").click();
@@ -242,30 +243,31 @@ test("the typed field shows a caret only when focused, invites typing when not, 
   await expect(field).toBeFocused();
 });
 
-test("spaces show at the start, in the middle and at the end", async ({ page }) => {
+test("spaces open and close a whole word, and Backspace edits it", async ({ page }) => {
   await stubSpeech(page);
   await stubApis(page);
   await page.goto("/app");
   await expect(page.getByLabel("Type your reply initials")).toBeFocused();
 
   const caret = page.locator(".caret");
+  for (const key of ["o", "c"]) await page.keyboard.press(key);
+  const beforeWord = await box(caret);
   await page.keyboard.press("Space");
-  await expect(page.locator(".space-mark")).toHaveCount(1);
-  const afterStart = await box(caret);
-  await page.keyboard.press("y");
-  await page.keyboard.press("Space");
-  await expect(page.locator(".space-mark")).toHaveCount(2);
-  await page.keyboard.press("i");
-  await page.keyboard.press("Space");
-  await expect(page.locator(".space-mark")).toHaveCount(3);
-  const afterEnd = await box(caret);
-  expect(afterEnd.x).toBeGreaterThan(afterStart.x + 20);
+  const afterSpace = await box(caret);
+  expect(afterSpace.x).toBeGreaterThan(beforeWord.x + 5);
+  for (const key of ["f", "r", "e", "s", "h", "Space"]) await page.keyboard.press(key);
 
-  // Backspace removes the trailing space first, visibly moving the caret back.
+  await expect(page.locator(".mono .word")).toHaveText("fresh");
+  await expect(page.locator(".mono .initial")).toHaveCount(2);
+  await expect(page.locator(".space-mark")).toHaveCount(1);
+  const afterWord = await box(caret);
+  expect(afterWord.x).toBeGreaterThan(afterSpace.x + 20);
+
+  // Backspace removes the last letter of the word and the caret moves back.
   await page.keyboard.press("Backspace");
-  await expect(page.locator(".space-mark")).toHaveCount(2);
+  await expect(page.locator(".mono .word")).toHaveText("fres");
   const afterDelete = await box(caret);
-  expect(afterDelete.x).toBeLessThan(afterEnd.x);
+  expect(afterDelete.x).toBeLessThan(afterWord.x);
 });
 
 test("an opened letter group shows Back, Space and Delete as large targets that work", async ({
@@ -291,7 +293,7 @@ test("an opened letter group shows Back, Space and Delete as large targets that 
   await page.getByRole("button", { name: "C", exact: true }).click();
   await expect(page.locator(".mono")).toContainText("b");
   await expect(page.locator(".mono")).toContainText("c");
-  await expect(page.locator(".space-mark")).toHaveCount(1);
+  await expect(page.locator(".mono .word")).toHaveText("c");
 
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();

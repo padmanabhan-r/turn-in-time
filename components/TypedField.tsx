@@ -1,8 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { TYPED_FOCUS_EVENT } from "@/lib/input/focus-typed";
-import { appendLetter, appendSpace, deleteLast } from "@/lib/input/typing";
+import {
+  appendLetter,
+  appendSpace,
+  deleteLast,
+  type TypedInput,
+} from "@/lib/input/typing";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useInputSettings } from "@/lib/settings/input";
 
@@ -27,18 +32,46 @@ function isTypingKey(key: string): boolean {
   return key === " " || key === "Backspace" || /^[a-z]$/i.test(key);
 }
 
-// Spaces are set as a visible gap with a quiet ink-muted mark, so a space at
-// the start, in the middle or at the end can be seen and the caret moves past it.
-function renderTyped(typed: string) {
-  return Array.from(typed).map((char, index) =>
-    char === " " ? (
-      <span key={index} className="space-mark" aria-hidden="true">
+// Initials stay big copper letters with a dot between them; a whole word
+// sits in the same row, smaller. An empty open word shows a space gap.
+function renderTyped(typed: string, wordOpen: boolean) {
+  const core = wordOpen && typed.endsWith(" ") ? typed.slice(0, -1) : typed;
+  const tokens = core === "" ? [] : core.split(" ").filter(Boolean);
+  const parts: ReactNode[] = [];
+  let previousInitial = false;
+  tokens.forEach((token, index) => {
+    const isOpenLast = wordOpen && !typed.endsWith(" ") && index === tokens.length - 1;
+    const isWord = isOpenLast || token.length > 1;
+    if (index > 0) {
+      if (previousInitial && !isWord) {
+        parts.push(
+          <span key={`gap-${index}`} className="space-mark" aria-hidden="true">
+            {" "}
+          </span>,
+        );
+      } else {
+        parts.push(
+          <span key={`gap-${index}`} className="word-gap" aria-hidden="true">
+            {" "}
+          </span>,
+        );
+      }
+    }
+    parts.push(
+      <span key={`token-${index}`} className={isWord ? "word" : "initial"}>
+        {token}
+      </span>,
+    );
+    previousInitial = !isWord;
+  });
+  if (wordOpen && (tokens.length === 0 || typed.endsWith(" "))) {
+    parts.push(
+      <span key="open-gap" className="space-mark" aria-hidden="true">
         {" "}
-      </span>
-    ) : (
-      <span key={index}>{char}</span>
-    ),
-  );
+      </span>,
+    );
+  }
+  return parts;
 }
 
 export function TypedField() {
@@ -46,12 +79,12 @@ export function TypedField() {
   const { settings: input } = useInputSettings();
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
-  const typedRef = useRef(state.typed);
+  const typedRef = useRef<TypedInput>({ text: state.typed, wordOpen: state.wordOpen });
   const scanRef = useRef(input.scan);
 
   useEffect(() => {
-    typedRef.current = state.typed;
-  }, [state.typed]);
+    typedRef.current = { text: state.typed, wordOpen: state.wordOpen };
+  }, [state.typed, state.wordOpen]);
 
   useEffect(() => {
     scanRef.current = input.scan;
@@ -59,7 +92,7 @@ export function TypedField() {
 
   const applyKey = useCallback(
     (key: string) => {
-      let next: string | null = null;
+      let next: TypedInput | null = null;
       if (key === "Backspace") {
         next = deleteLast(typedRef.current);
       } else if (key === " ") {
@@ -69,7 +102,12 @@ export function TypedField() {
       }
       if (next === null) return;
       typedRef.current = next;
-      dispatch({ type: "typed/set", text: next, countsAsKey: true });
+      dispatch({
+        type: "typed/set",
+        text: next.text,
+        wordOpen: next.wordOpen,
+        countsAsKey: true,
+      });
     },
     [dispatch],
   );
@@ -129,15 +167,19 @@ export function TypedField() {
     applyKey(event.key);
   }
 
+  const typedLength = state.typed.trim().length;
+  const size = typedLength > 20 ? "small" : typedLength > 12 ? "mid" : "normal";
+
   return (
+    <>
     <div className="typed" data-tour="typed">
       <span className="caps">You typed</span>
-      <div className="typed-line">
+      <div className="typed-line" data-size={size}>
         <span
           className="mono"
           aria-label={state.typed ? `You typed ${state.typed}` : "Nothing typed yet"}
         >
-          {renderTyped(state.typed)}
+          {renderTyped(state.typed, state.wordOpen)}
         </span>
         {focused ? (
           <span className="caret" aria-hidden="true" />
@@ -165,5 +207,7 @@ export function TypedField() {
         onBlur={() => setFocused(false)}
       />
     </div>
+    <p className="typed-hint caps">Space, a word, Space: adds a whole word</p>
+    </>
   );
 }

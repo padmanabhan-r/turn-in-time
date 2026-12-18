@@ -11,7 +11,7 @@ export const TOUR_STEPS = [
   },
   {
     target: "typed",
-    text: "Type the first letter of each word you mean. Y I L can become “Yes, I'd love to.” Whole words work too.",
+    text: "Type the first letter of each word you mean. Y I L can become “Yes, I'd love to.” Whole words work too: Space, a word, Space adds one.",
   },
   {
     target: "replies",

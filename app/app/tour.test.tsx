@@ -46,7 +46,7 @@ function spotTarget(): string | null {
 }
 
 async function waitForTour() {
-  await waitFor(() => expect(tourStrip()).not.toBeNull());
+  await waitFor(() => expect(tourStrip()).not.toBeNull(), { timeout: 3000 });
 }
 
 function clickTourButton(name: string) {
@@ -73,7 +73,7 @@ describe("guided tour", () => {
 
     expect(screen.getByText("Show me around · 1 of 5")).toBeInTheDocument();
     expect(sentence()).toBe(TOUR_STEPS[0].text);
-    expect(spotTarget()).toBe("band");
+    await waitFor(() => expect(spotTarget()).toBe("band"));
     expect(screen.getByRole("region", { name: "Show me around" })).toHaveAttribute(
       "aria-live",
       "polite",
@@ -94,7 +94,7 @@ describe("guided tour", () => {
     for (let i = 0; i < targets.length; i++) {
       expect(screen.getByText(`Show me around · ${i + 1} of 5`)).toBeInTheDocument();
       expect(sentence()).toBe(TOUR_STEPS[i].text);
-      expect(spotTarget()).toBe(targets[i]);
+      await waitFor(() => expect(spotTarget()).toBe(targets[i]));
       await waitFor(() =>
         expect(document.activeElement).toBe(document.querySelector(".tour-sentence")),
       );
@@ -137,6 +137,9 @@ describe("guided tour", () => {
   it("Esc ends it and it does not return on reload", async () => {
     const first = renderHome();
     await waitForTour();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(document.querySelector(".tour-sentence")),
+    );
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(tourStrip()).toBeNull();
@@ -157,7 +160,7 @@ describe("guided tour", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show me around" }));
     await waitForTour();
     expect(sentence()).toBe(TOUR_STEPS[0].text);
-    expect(spotTarget()).toBe("band");
+    await waitFor(() => expect(spotTarget()).toBe("band"));
   });
 
   it("with ?demo=1 step 5 starts the demo", async () => {

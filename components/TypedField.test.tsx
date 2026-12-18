@@ -222,38 +222,59 @@ describe("TypedField", () => {
     expect(input).toHaveFocus();
   });
 
-  it("shows spaces visibly and moves the caret past them", () => {
+  it("shows initials big and a whole word smaller in the same row, with the caret after it", () => {
     const input = renderField();
-    fireEvent.keyDown(input, { key: "y" });
-    fireEvent.keyDown(input, { key: " " });
-    fireEvent.keyDown(input, { key: "i" });
-    fireEvent.keyDown(input, { key: " " });
+    for (const key of ["o", "c", " ", "f", "r", "e", "s", "h"]) {
+      fireEvent.keyDown(input, { key });
+    }
+    expect(probe().typed).toBe("o c fresh");
+    const mono = document.querySelector(".mono")!;
+    expect(mono.querySelectorAll(".initial")).toHaveLength(2);
+    const word = mono.querySelector(".word");
+    expect(word).toHaveTextContent("fresh");
+    expect(mono.querySelectorAll(".space-mark")).toHaveLength(1);
+    const caret = document.querySelector(".caret")!;
+    expect(
+      word!.compareDocumentPosition(caret) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 
-    expect(probe().typed).toBe("y i ");
+  it("Space opens a word, moves the caret, and closing it gives o c fresh t", () => {
+    const input = renderField();
+    for (const key of ["o", "c"]) fireEvent.keyDown(input, { key });
+    expect(document.querySelectorAll(".space-mark")).toHaveLength(1);
+    fireEvent.keyDown(input, { key: " " });
     const marks = document.querySelectorAll(".space-mark");
     expect(marks).toHaveLength(2);
     const caret = document.querySelector(".caret")!;
-    const lastMark = marks[marks.length - 1];
     expect(
-      lastMark.compareDocumentPosition(caret) & Node.DOCUMENT_POSITION_FOLLOWING,
+      marks[1].compareDocumentPosition(caret) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(document.querySelector(".mono")).toHaveTextContent("y i");
+    for (const key of ["f", "r", "e", "s", "h", " ", "t"]) {
+      fireEvent.keyDown(input, { key });
+    }
+    expect(probe().typed).toBe("o c fresh t");
+    const mono = document.querySelector(".mono")!;
+    expect(mono.querySelectorAll(".initial")).toHaveLength(3);
+    expect(mono.querySelector(".word")).toHaveTextContent("fresh");
   });
 
-  it("renders spaces at the start, in the middle and at the end", () => {
-    render(
-      <SessionProvider>
-        <Seed actions={[{ type: "typed/set", text: " y i ", countsAsKey: false }]} />
-        <TypedField />
-      </SessionProvider>,
-    );
-    act(() => {
-      screen.getByRole("button", { name: "seed" }).click();
-    });
-    const mono = document.querySelector(".mono")!;
-    expect(mono).toHaveAttribute("aria-label", "You typed  y i ");
-    expect(mono.querySelectorAll(".space-mark")).toHaveLength(3);
-    expect(mono.textContent).toBe(" y i ");
+  it("Backspace inside the word removes one letter", () => {
+    const input = renderField();
+    for (const key of ["o", "c", " ", "f", "r", "e", "s", "h", " "]) {
+      fireEvent.keyDown(input, { key });
+    }
+    expect(probe().typed).toBe("o c fresh");
+    fireEvent.keyDown(input, { key: "Backspace" });
+    expect(probe().typed).toBe("o c fres");
+    expect(document.querySelector(".word")).toHaveTextContent("fres");
+  });
+
+  it("shows the whole-word hint under the field", () => {
+    renderField();
+    expect(
+      screen.getByText("Space, a word, Space: adds a whole word"),
+    ).toBeInTheDocument();
   });
 });
 
