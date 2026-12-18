@@ -44,6 +44,7 @@ async function stubApis(page: Page) {
 // recognition that never starts. Both live on the window before the app runs.
 async function stubSpeech(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("tit:tour:v1", "done");
     class FakeUtterance {
       text: string;
       voice: unknown = null;

@@ -38,6 +38,7 @@ async function stubApis(page: Page) {
 
 async function stubSpeech(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("tit:tour:v1", "done");
     class FakeUtterance {
       text: string;
       voice: unknown = null;
@@ -92,6 +93,7 @@ async function stubSpeech(page: Page) {
 
 async function stubNoMicrophone(page: Page) {
   await page.addInitScript(() => {
+    window.localStorage.setItem("tit:tour:v1", "done");
     Object.defineProperty(window, "SpeechRecognition", {
       value: undefined,
       configurable: true,

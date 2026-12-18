@@ -19,6 +19,7 @@ export type SessionContextValue = {
   state: SessionState;
   dispatch: Dispatch<Action>;
   persisted: boolean;
+  hasSavedProfileChanges: boolean;
   endDemo(): void;
 };
 
@@ -39,9 +40,6 @@ export function SessionProvider({
   const [persisted, setPersisted] = useState(true);
   const [loaded, setLoaded] = useState(false);
   const lastSaved = useRef<Profile | null>(null);
-  // The user's own profile, kept aside while the session-only demo persona is
-  // in use, so it can come back when the demo ends.
-  const ownProfile = useRef<Profile>(initialProfile);
 
   // Load the saved profile once on mount; a missing or unreadable store
   // falls back to the demo profile.
@@ -50,7 +48,6 @@ export function SessionProvider({
     void loadProfile().then(({ profile, persisted: kept }) => {
       if (cancelled) return;
       lastSaved.current = profile;
-      ownProfile.current = profile;
       setPersisted(kept);
       dispatch({ type: "profile/set", profile, keepDemo: true });
       setLoaded(true);
@@ -66,16 +63,21 @@ export function SessionProvider({
   useEffect(() => {
     if (!loaded || state.demoProfile || state.profile === lastSaved.current) return;
     lastSaved.current = state.profile;
-    ownProfile.current = state.profile;
     void saveProfile(state.profile);
   }, [loaded, state.profile, state.demoProfile]);
 
   const endDemo = useCallback(() => {
-    dispatch({ type: "profile/set", profile: ownProfile.current });
+    dispatch({ type: "demo/end" });
   }, []);
 
+  // Whether the user's own profile (not the demo persona) has been saved.
+  const hasSavedProfileChanges =
+    JSON.stringify(state.ownProfile) !== JSON.stringify(DEMO_PROFILE);
+
   return (
-    <SessionContext.Provider value={{ state, dispatch, persisted, endDemo }}>
+    <SessionContext.Provider
+      value={{ state, dispatch, persisted, hasSavedProfileChanges, endDemo }}
+    >
       {children}
     </SessionContext.Provider>
   );

@@ -22,6 +22,7 @@ export function QuickPhrases({
       className={groupClass ? `quickset ${groupClass}` : "quickset"}
       role="group"
       aria-label="Quick phrases"
+      data-tour="quick"
       data-scan={scan.groupOn(QUICK_GROUP_ID)}
     >
       {QUICK_PHRASES.map((phrase, index) => (

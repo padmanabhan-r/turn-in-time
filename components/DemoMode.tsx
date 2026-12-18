@@ -13,6 +13,9 @@ import { useSettings } from "@/lib/speech/settings";
 // box stay available throughout. The invitation stays available, so a
 // returning visitor can replay the conversation from the start.
 
+// Fired by the tour's final button to start the demo from anywhere on the page.
+export const START_DEMO_EVENT = "tit:start-demo";
+
 function speakPartnerLine(text: string, userVoiceURI: string): void {
   if (
     typeof window === "undefined" ||
@@ -66,6 +69,17 @@ export function DemoMode() {
       setNextIndex(0);
     }, 0);
     return () => window.clearTimeout(id);
+  }, [dispatch]);
+
+  // The tour's final button asks for the demo to start.
+  useEffect(() => {
+    function onStart() {
+      dispatch({ type: "profile/set", profile: DEMO_PROFILE, sessionOnly: true });
+      setStarted(true);
+      setNextIndex(0);
+    }
+    window.addEventListener(START_DEMO_EVENT, onStart);
+    return () => window.removeEventListener(START_DEMO_EVENT, onStart);
   }, [dispatch]);
 
   if (!started) {

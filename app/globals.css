@@ -2115,3 +2115,113 @@ html:has(> body > .landing) {
     padding-bottom: 20px;
   }
 }
+
+/* Guided tour: a strip docked directly above the key strip, ruled at the top,
+   on paper, never floating. The step's target is spotlit with a veil. */
+.tour {
+  background: var(--paper);
+  border-top: var(--hairline) solid var(--rule-strong);
+  padding: 14px var(--gutter) 12px;
+  position: relative;
+  z-index: 3;
+}
+
+body:has(.tour) {
+  grid-template-rows: minmax(var(--band-height), auto) minmax(0, 1fr) auto var(--keys-height);
+}
+
+.tour-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tour-top .caps {
+  color: var(--ink-muted);
+}
+
+.tour-top button {
+  min-height: var(--hit-min);
+  padding: 0 4px;
+  font: 500 16px/1 var(--font-sentence);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tour-sentence {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 6px 0 12px;
+  max-width: 68ch;
+}
+
+.tour-sentence:focus {
+  outline: none;
+}
+
+.tour-acts {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.tour-acts button {
+  min-height: var(--hit-min);
+  padding: 0 22px;
+  border-radius: var(--radius-key);
+  font: 700 18px/1 var(--font-sentence);
+}
+
+.tour-acts .next {
+  background: var(--stock);
+  color: var(--on-stock);
+}
+
+.tour-acts .back {
+  border: 1.5px solid var(--ink-muted);
+}
+
+.spot {
+  position: relative;
+  z-index: 2;
+  outline: 3px solid var(--stock);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 100vmax rgb(246 247 243 / 0.8);
+}
+
+.band.spot {
+  outline-color: var(--on-stock);
+  outline-offset: -6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spot {
+    transition: box-shadow var(--dur-base) var(--ease-out);
+  }
+}
+
+/* Replay the tour from the aside */
+.tour-open {
+  flex: none;
+  min-height: var(--hit-min);
+  padding: 0 22px;
+  border: 1.5px solid var(--stock);
+  border-radius: var(--radius-key);
+  color: var(--stock);
+  font: 700 18px/1 var(--font-sentence);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.tour-open:hover {
+  background: var(--paper-sunk);
+}
+
+@media (max-width: 900px) {
+  body:has(.tour) {
+    grid-template-rows: auto auto auto auto;
+  }
+
+  .tour {
+    padding: 14px var(--gutter) 12px;
+  }
+}

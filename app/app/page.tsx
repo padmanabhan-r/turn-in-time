@@ -12,6 +12,7 @@ import { ReplyList } from "@/components/ReplyList";
 import { ScanController } from "@/components/ScanController";
 import { Settings } from "@/components/Settings";
 import { StatusLine } from "@/components/StatusLine";
+import { TourStrip, useTour } from "@/components/Tour";
 import { TypedField } from "@/components/TypedField";
 import { useDwell } from "@/lib/input/dwell";
 import { useRecall } from "@/lib/recall/use-recall";
@@ -26,9 +27,17 @@ import { useSuggestions } from "@/lib/suggest/use-suggestions";
 // Each region is filled in by its feature.
 
 export default function Home() {
-  const { state, dispatch } = useSession();
+  const { state, dispatch, hasSavedProfileChanges } = useSession();
   const { settings } = useSettings();
   const { settings: input } = useInputSettings();
+
+  // The guided tour: starts by itself on the first visit, replayable from the
+  // aside. A visit from the landing page's "Try a conversation" counts as a
+  // demo visit.
+  const demoVisit =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("demo") === "1";
+  const tour = useTour({ demoVisit, hasSavedProfileChanges });
 
   // Resting the pointer on a key or reply presses it, when enabled.
   useDwell({ enabled: input.dwell, ms: input.dwellMs });
@@ -70,7 +79,7 @@ export default function Home() {
   const current = state.candidates[0] ?? "";
 
   return (
-    <ScanController choose={choose}>
+    <ScanController choose={choose} tour={tour}>
       <PartnerPanel />
 
       <main>
@@ -86,6 +95,9 @@ export default function Home() {
             </h2>
             <DemoMode />
           </section>
+          <button type="button" className="tour-open" data-dwell onClick={tour.start}>
+            Show me around
+          </button>
           <section className="panel" aria-labelledby="spoken-heading">
             <h2 id="spoken-heading" className="panel-title">
               Spoken so far
@@ -113,6 +125,8 @@ export default function Home() {
         </aside>
       </main>
 
+      <TourStrip tour={tour} />
+
       <nav className="keys" aria-label="Keys">
         <div className="keys-row">
           <QuickPhrases choose={choose} />
@@ -122,6 +136,7 @@ export default function Home() {
           type="button"
           className="speak"
           data-dwell
+          data-tour="speak"
           disabled={!current}
           onClick={() => void choose(current)}
         >
