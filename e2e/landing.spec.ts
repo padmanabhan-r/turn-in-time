@@ -57,7 +57,7 @@ test("with reduced motion the hero shows its settled final state and no playhead
   expect(state.playhead).toBe("0");
 });
 
-test("at 390x844 the green lane shows on the first screen", async ({ page }) => {
+test("at 390x844 the green lane starts at or above y 780", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
@@ -65,7 +65,18 @@ test("at 390x844 the green lane shows on the first screen", async ({ page }) => 
   await expect(lane).toBeVisible();
   const box = await lane.boundingBox();
   expect(box).not.toBeNull();
-  expect(box!.y).toBeLessThan(844);
+  expect(box!.y).toBeLessThanOrEqual(780);
+
+  // The note under Try a conversation stays on one line, and nothing spills sideways.
+  const note = page.locator(".landing .act .note");
+  const noteBox = await note.boundingBox();
+  expect(noteBox).not.toBeNull();
+  expect(noteBox!.height).toBeLessThan(30);
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(metrics.scrollWidth).toBe(metrics.clientWidth);
 });
 
 test("/app?demo=1 starts the demo on arrival, and /app without it does not", async ({ page }) => {
