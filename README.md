@@ -61,9 +61,11 @@ An entry for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon
 
 ## The problem
 
-A conversation runs faster than a typing device. Someone who types a word or two a second watches the talk move
-on while their sentence is still half typed. Choosing from a list of whole sentences takes one action instead of
-forty keystrokes, and speaking the choice puts the reply back into the conversation in time.
+A conversation runs faster than a typing device. Typing with your eyes usually stays under ten words a minute.
+Talk runs more than ten times faster ([Cai et al., Nature Communications, 2024](https://doi.org/10.1038/s41467-024-53873-3)).
+Someone who types a word or two a second watches the talk move on while their sentence is still half typed.
+Choosing from a list of whole sentences takes one action instead of forty keystrokes, and speaking the choice puts
+the reply back into the conversation in time.
 
 The reply has to sound like the person, not like a machine. Turn In Time keeps a profile of who they are, how they
 speak and the phrases they have used before, so the five offers read like something they would say.
@@ -275,6 +277,10 @@ keys saved, and the phone layout with the More view.
 - The profile lives in this browser's IndexedDB. A private window falls back to the in-memory demo profile and says
   so.
 - The demo script and Helen's persona and phrases are invented; they are not real people's data.
+
+## Sources
+
+- Typing speed: Cai et al., "Using large language models to accelerate communication for eye gaze typing users with ALS", *Nature Communications* 15, 9449 (2024), https://doi.org/10.1038/s41467-024-53873-3.
 
 ## Repository
 

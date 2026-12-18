@@ -1618,6 +1618,10 @@ html:has(> body > .landing) {
   pointer-events: none;
 }
 
+.landing .hero-source {
+  padding-top: 10px;
+}
+
 .landing .replay {
   display: flex;
   justify-content: space-between;
