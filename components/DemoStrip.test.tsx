@@ -104,12 +104,12 @@ describe("DemoStrip", () => {
 
     expect(screen.getByRole("region", { name: "Demo mode" })).toBeInTheDocument();
     expect(
-      screen.getByText("Demo · You're Meera, at dinner with Sam"),
+      screen.getByText("Demo · You're Helen, at dinner with Sam"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Exit demo" })).toBeInTheDocument();
     const band = screen.getByRole("banner", { name: "Your partner" });
     expect(band.querySelector(".speaker")).toHaveTextContent("Sam");
-    expect(band).toHaveTextContent("Meera is replying…");
+    expect(band).toHaveTextContent("Helen is replying…");
 
     fireEvent.click(screen.getByRole("button", { name: "Exit demo" }));
 

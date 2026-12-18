@@ -5,7 +5,7 @@ describe("starter profile", () => {
   it("has 12 neutral phrases, none mentioning a person, place or family member", () => {
     expect(STARTER_PHRASES).toHaveLength(12);
     const personal =
-      /\b(ravi|anu|lakshmi|priya|meera|sam|kochi|kerala|chennai|bengaluru|granddaughter|son|sister|wife|family|coffee|chilli|violin|blasters|knee)\b/i;
+      /\b(helen|sam|tom|lily|ruth|kate|boston|ohio|maine|granddaughter|son|sister|wife|family|coffee|violin|knee|lasagna|tomatoes|basil)\b/i;
     for (const phrase of STARTER_PHRASES) {
       expect(phrase).not.toMatch(personal);
     }

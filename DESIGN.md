@@ -156,7 +156,7 @@ components:
 
 The screen is a personal engraved card, not a medical device and not a chat window. A band of bottle-green, edge-painted card stock carries the partner's words across the top, where both people can read them. Below it lies a cool cotton-white work area that belongs to the user alone: their initials, engraved large in copper, and the five full sentences those initials could become. The partner sees a person answering. The user sees their own letters turning into their own words.
 
-Everything is set like stationery. Hairline rules divide regions; there are no cards, no floating panels, no drop shadows, no rounded blue tiles. Two typefaces do all the work: a wide, engraved-feeling Archivo for labels, the monogram and the keys, and Atkinson Hyperlegible Next for every sentence a person reads or says. Colour is spent sparingly, so that the one copper accent, the matched initials, explains at a glance why each reply fits what was typed.
+Everything is set like stationery. Hairline rules divide regions; there are no cards, no floating panels, no drop shadows, no rounded blue tiles. Two typefaces do all the work: a wide, engraved-feeling Archivo for labels, the monogram and the keys, and Atkinson Hyperlegible Next for every sentence a person reads or says. Color is spent sparingly, so that the one copper accent, the matched initials, explains at a glance why each reply fits what was typed.
 
 The screen must read at arm's length on a mounted tablet in daylight, and a reply must be chosen with one action. Calm is the tone in every state, including failure: when live replies falter, the user still has replies and a plain sentence saying why.
 
@@ -169,7 +169,7 @@ The screen must read at arm's length on a mounted tablet in daylight, and a repl
 
 ## Colors
 
-A two-material palette, green card stock and white paper, with green-black ink, one copper accent and a small set of state colours that each mean exactly one thing.
+A two-material palette, green card stock and white paper, with green-black ink, one copper accent and a small set of state colors that each mean exactly one thing.
 
 ### Primary
 - **Bottle-Green Stock** (#0f3a2c): the partner band and the Speak key, the two places the conversation is shared or acted on. Also the focus ring on paper.
@@ -199,7 +199,7 @@ A two-material palette, green card stock and white paper, with green-black ink, 
 
 **The Copper Rule.** Copper appears in exactly three places: the matched initials inside replies (#b4471a), the typed monogram (#e0602a), and the band's bottom edge (#e0602a). Never on buttons, links, icons, counts, states or hover. If copper shows up anywhere else, it no longer explains anything.
 
-**The One Meaning Rule.** Each state colour means one thing and only that thing: green dot is live, amber dot is saved phrases, red dot is the microphone. A state is always a dot plus a plain sentence; the colour never carries the meaning alone.
+**The One Meaning Rule.** Each state color means one thing and only that thing: green dot is live, amber dot is saved phrases, red dot is the microphone. A state is always a dot plus a plain sentence; the color never carries the meaning alone.
 
 **The Private Until Spoken Rule.** Replies are drafts that live only in the user's work area. The partner band shows the partner's words, the wordmark and the keys-saved total, never a reply, a draft or the typed letters. A sentence reaches the partner only by being spoken, and then it joins the spoken column.
 
@@ -256,7 +256,7 @@ Mostly square. Corners are 6px on everything a finger presses that has its own o
 *The user's letters, engraved.* Label "You typed", then the typed letters as the copper monogram with a 4px ink caret. In the app this is a real, focusable text input styled as the monogram, with `inputmode="none"` so the tablet's system keyboard never opens and covers the screen; the on-screen keys and a physical keyboard both type into it. It carries an accessible name that reads the letters individually.
 
 ### Reply row
-*Five full replies and a sixth for exactly what was typed.* A full-width button: key cap with its number, the sentence, and "N keys saved" on the current row only. Hover fills with scan fill (160ms). The current row (`aria-current="true"`) fills its key cap with ink and paper-coloured numeral. The sixth row, "Say exactly what I typed: y i l", is set smaller in muted ink. Loading shows five skeleton rows: rule-coloured bars at varied widths, key caps at 40% opacity, the sixth row still live. New rows arrive with a 6px rise and 40ms stagger.
+*Five full replies and a sixth for exactly what was typed.* A full-width button: key cap with its number, the sentence, and "N keys saved" on the current row only. Hover fills with scan fill (160ms). The current row (`aria-current="true"`) fills its key cap with ink and paper-colored numeral. The sixth row, "Say exactly what I typed: y i l", is set smaller in muted ink. Loading shows five skeleton rows: rule-colored bars at varied widths, key caps at 40% opacity, the sixth row still live. New rows arrive with a 6px rise and 40ms stagger.
 
 **Keys saved** is computed as `max(0, non-space characters in the spoken reply − keys pressed for this turn)`. It is shown on the current reply row only and added to the band's "Keys saved today" total when a reply is spoken. The exact-typed row saves 0.
 

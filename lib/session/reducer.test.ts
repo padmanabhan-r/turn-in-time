@@ -3,9 +3,9 @@ import type { Profile } from "@/lib/contract";
 import { initialState, reducer } from "@/lib/session/reducer";
 
 const profile: Profile = {
-  name: "Meera",
-  facts: ["Has a granddaughter called Anu"],
-  style: "short, dry humour",
+  name: "Helen",
+  facts: ["Has a granddaughter called Lily"],
+  style: "short, dry humor",
   phrases: [{ id: "p-yes-i-d-love-to", text: "Yes, I'd love to.", uses: 2 }],
 };
 

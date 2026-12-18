@@ -112,7 +112,7 @@ and each of Sam's lines carries its time stamp.
   <tr>
     <td align="center" valign="top" width="50%">
       <b>The partner band</b><br /><br />
-      <img src="assets/screens/partner-band.jpg" alt="The partner band showing Sam's question and Meera is replying" width="100%" />
+      <img src="assets/screens/partner-band.jpg" alt="The partner band showing Sam's question and Helen is replying" width="100%" />
     </td>
     <td align="center" valign="top" width="50%">
       <b>The key strip</b><br /><br />
@@ -179,7 +179,7 @@ on the left and the dock on the right.
 ## Demo mode
 
 For a judge alone at a laptop, "Try a conversation" loads the demo persona and plays Sam's side of a dinner-table
-conversation. While the demo runs, a strip across the top reads "Demo · You're Meera, at dinner with Sam" with an
+conversation. While the demo runs, a strip across the top reads "Demo · You're Helen, at dinner with Sam" with an
 Exit demo button; leaving the demo restores your own profile and partner label. When it starts from a click — the
 aside's button, the empty state's button, the tour's last step, the setup link or the front page's "Try a
 conversation" — Sam's first line is spoken and shown at once. Arriving at `/app?demo=1` waits for Next line,
@@ -274,7 +274,7 @@ keys saved, and the phone layout with the More view.
   browsers get the typed partner box.
 - The profile lives in this browser's IndexedDB. A private window falls back to the in-memory demo profile and says
   so.
-- The demo script and Meera's persona and phrases are invented; they are not real people's data.
+- The demo script and Helen's persona and phrases are invented; they are not real people's data.
 
 ## Repository
 
@@ -289,7 +289,7 @@ keys saved, and the phone layout with the More view.
 | `e2e/` | Playwright end-to-end tests: core loop, offline fallback, one-switch, landing page, tour, phone layout, front-end polish |
 | `eval/` | The 50-case accuracy check and its latest results (`eval/results.md`) |
 | `assets/` | The banner, screenshots of the running app, and the technology logos |
-| `DESIGN.md` | The "Calling card" design system: colour, type, layout, motion and components |
+| `DESIGN.md` | The "Calling card" design system: color, type, layout, motion and components |
 | `SETUP.md` | From a fresh clone to a conversation screen, with troubleshooting |
 
 ```bash

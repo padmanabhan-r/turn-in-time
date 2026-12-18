@@ -393,14 +393,14 @@ describe("PartnerPanel", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "Add their name" }));
     const input = screen.getByRole("textbox", { name: "Their name" });
-    fireEvent.change(input, { target: { value: "Ravi" } });
+    fireEvent.change(input, { target: { value: "Tom" } });
     fireEvent.keyDown(input, { key: "Enter" });
 
     expect(screen.queryByRole("textbox", { name: "Their name" })).not.toBeInTheDocument();
     const band = screen.getByRole("banner", { name: "Your partner" });
-    expect(band.querySelector(".speaker")).toHaveTextContent("Ravi");
-    expect(screen.getByRole("button", { name: "Listen to Ravi" })).toBeInTheDocument();
-    expect(sessionStorage.getItem("tit:partner")).toBe("Ravi");
+    expect(band.querySelector(".speaker")).toHaveTextContent("Tom");
+    expect(screen.getByRole("button", { name: "Listen to Tom" })).toBeInTheDocument();
+    expect(sessionStorage.getItem("tit:partner")).toBe("Tom");
   });
 
   it("Add their name saves on blur and cancels on Escape", () => {

@@ -4,9 +4,9 @@
 
 export const DEMO_SCRIPT: readonly string[] = [
   "Are you coming to dinner Saturday?",
-  "Ravi is bringing the kids. Will you bring your chutney?",
-  "Anu wants to play her violin for you after dinner.",
-  "Brilliant. What time shall we pick you up?",
+  "Tom is bringing the kids. Will you bring your apple pie?",
+  "Lily wants to play her violin for you after dinner.",
+  "Wonderful. What time should we pick you up?",
   "It might rain in the evening. Should we take the car?",
   "Perfect. See you Saturday.",
 ];

@@ -39,7 +39,7 @@ beforeEach(() => {
   window.history.replaceState({}, "", "/app");
   spoken = [];
   const voices = [
-    { voiceURI: "meeras-voice", name: "Meera", lang: "en-IN" },
+    { voiceURI: "helens-voice", name: "Helen", lang: "en-US" },
     { voiceURI: "sams-voice", name: "Sam", lang: "en-US" },
   ];
   const synth = {
@@ -227,7 +227,7 @@ describe("DemoMode", () => {
   });
 
   it("the partner's voice differs from the user's chosen voice", () => {
-    saveSettings({ voiceURI: "meeras-voice", rate: 1 });
+    saveSettings({ voiceURI: "helens-voice", rate: 1 });
     renderDemo();
     act(() => {
       screen.getByRole("button", { name: /try a conversation/i }).click();

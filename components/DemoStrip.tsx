@@ -12,7 +12,7 @@ export function DemoStrip() {
   return (
     <div className="demo-strip" role="region" aria-label="Demo mode">
       <span className="caps demo-strip-label">
-        {"Demo · You're Meera, at dinner with Sam"}
+        {"Demo · You're Helen, at dinner with Sam"}
       </span>
       <button type="button" className="demo-exit" data-dwell onClick={endDemo}>
         Exit demo

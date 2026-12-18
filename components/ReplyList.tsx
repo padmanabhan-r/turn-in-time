@@ -78,7 +78,7 @@ export function ReplyList({ choose }: { choose: (text: string) => void }) {
   const exact = typed.trim();
 
   // Before the first partner line or typed letter the reply area explains
-  // itself instead of showing grey bars. While the demo is on, it waits for
+  // itself instead of showing gray bars. While the demo is on, it waits for
   // the first line instead of asking for the microphone.
   const hasPartnerLine = turns.some((turn) => turn.who === "partner");
   const hasCandidates = candidates.some((text) => Boolean(text));

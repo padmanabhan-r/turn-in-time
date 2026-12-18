@@ -47,7 +47,7 @@ describe("localMatch", () => {
   });
 
   it("ignores leading and trailing punctuation on words", () => {
-    const bank: Phrase[] = [{ id: "p7", text: "\"Brilliant,\" she said.", uses: 1 }];
-    expect(localMatch("b s s", bank, 5)).toEqual(["\"Brilliant,\" she said."]);
+    const bank: Phrase[] = [{ id: "p7", text: "\"Wonderful,\" she said.", uses: 1 }];
+    expect(localMatch("w s s", bank, 5)).toEqual(["\"Wonderful,\" she said."]);
   });
 });

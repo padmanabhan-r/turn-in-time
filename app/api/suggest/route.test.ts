@@ -19,7 +19,7 @@ const validRequest: SuggestRequest = {
   typed: "y i l",
   partner: "Are you coming to dinner Saturday?",
   recent: [],
-  profile: { name: "Meera", facts: [], style: "short" },
+  profile: { name: "Helen", facts: [], style: "short" },
   recalled: [],
 };
 

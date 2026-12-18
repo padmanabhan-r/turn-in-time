@@ -1,9 +1,9 @@
 import { expect, test, type Browser } from "@playwright/test";
 
-// A fresh visit to /app: setup, then the tour, and never "Sam" or "Meera"
+// A fresh visit to /app: setup, then the tour, and never "Sam" or "Helen"
 // outside the demo. A fresh visit to /app?demo=1: the labelled demo, no setup.
 
-test("a fresh visit to /app shows setup, Start talking starts the tour, and no Sam or Meera appears", async ({
+test("a fresh visit to /app shows setup, Start talking starts the tour, and no Sam or Helen appears", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -27,7 +27,7 @@ test("a fresh visit to /app shows setup, Start talking starts the tour, and no S
 
   const text = await page.locator("body").innerText();
   expect(text).not.toContain("Sam");
-  expect(text).not.toContain("Meera");
+  expect(text).not.toContain("Helen");
   await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(
     "Your partner",
   );
@@ -45,7 +45,7 @@ test("a fresh visit to /app?demo=1 shows the demo strip and no setup; Exit demo 
 
   const strip = page.getByRole("region", { name: "Demo mode" });
   await expect(strip).toBeVisible();
-  await expect(strip).toContainText("Demo · You're Meera, at dinner with Sam");
+  await expect(strip).toContainText("Demo · You're Helen, at dinner with Sam");
   await expect(strip.getByRole("button", { name: "Exit demo" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Turn In Time" })).toHaveCount(0);
 

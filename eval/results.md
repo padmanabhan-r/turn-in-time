@@ -1,6 +1,6 @@
 # Reply accuracy check
 
-Run on 18 December 2026 at 3:52 pm IST, against https://turn-in-time.vercel.app (the app's real /api/recall + /api/suggest path, demo persona, keys held server-side).
+Run on December 18, 2026 at 10:22 AM UTC, against https://turn-in-time.vercel.app (the app's real /api/recall + /api/suggest path, demo persona, keys held server-side).
 
 - Reply model: accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast
 - Recall model: fireworks/qwen3-reranker-8b

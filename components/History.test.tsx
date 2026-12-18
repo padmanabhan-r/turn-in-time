@@ -38,7 +38,7 @@ describe("History", () => {
     const actions: Action[] = [
       { type: "partner/final", text: "How was physio this morning?", at: 1000 },
       { type: "user/spoke", text: "Tiring, but I walked to the gate.", at: 2000 },
-      { type: "partner/final", text: "Brilliant. Further than last week?", at: 3000 },
+      { type: "partner/final", text: "Wonderful. Further than last week?", at: 3000 },
     ];
     renderHistory(actions);
 
@@ -47,7 +47,7 @@ describe("History", () => {
     expect(entries.map((entry) => entry.textContent)).toEqual([
       "Your partner: How was physio this morning?",
       "You: Tiring, but I walked to the gate.",
-      "Your partner: Brilliant. Further than last week?",
+      "Your partner: Wonderful. Further than last week?",
     ]);
 
     const user = screen.getByRole("listitem", { name: "You said" });
@@ -62,10 +62,10 @@ describe("History", () => {
   });
 
   it("prefixes partner turns with the name the user gave for this tab", () => {
-    savePartnerName("Ravi");
+    savePartnerName("Tom");
     renderHistory([{ type: "partner/final", text: "Tea?", at: 1000 }]);
-    const partner = screen.getByRole("listitem", { name: "Ravi said" });
-    expect(partner).toHaveTextContent("Ravi: Tea?");
+    const partner = screen.getByRole("listitem", { name: "Tom said" });
+    expect(partner).toHaveTextContent("Tom: Tea?");
   });
 
   it("in the demo the partner turns are Sam", () => {
