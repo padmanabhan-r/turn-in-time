@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoMode } from "@/components/DemoMode";
 import { History } from "@/components/History";
 import { KeysSaved } from "@/components/KeysSaved";
+import { MoreView } from "@/components/MoreView";
 import { OnScreenKeys } from "@/components/OnScreenKeys";
 import { QuickPhrases } from "@/components/QuickPhrases";
 import { PartnerPanel } from "@/components/PartnerPanel";
@@ -15,6 +16,7 @@ import { StatusLine } from "@/components/StatusLine";
 import { TourStrip, useTour } from "@/components/Tour";
 import { TypedField } from "@/components/TypedField";
 import { useDwell } from "@/lib/input/dwell";
+import { useIsPhone } from "@/lib/layout/use-is-phone";
 import { useRecall } from "@/lib/recall/use-recall";
 import { useInputSettings } from "@/lib/settings/input";
 import { useSession } from "@/lib/session/SessionProvider";
@@ -38,6 +40,15 @@ export default function Home() {
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("demo") === "1";
   const tour = useTour({ demoVisit, hasSavedProfileChanges });
+  const isPhone = useIsPhone();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  // On a phone the More view replaces the work area and the dock; the band
+  // stays. The class lets the stylesheet swap them.
+  useEffect(() => {
+    document.body.classList.toggle("state-more", moreOpen);
+    return () => document.body.classList.remove("state-more");
+  }, [moreOpen]);
 
   // Resting the pointer on a key or reply presses it, when enabled.
   useDwell({ enabled: input.dwell, ms: input.dwellMs });
@@ -86,6 +97,11 @@ export default function Home() {
         <section className="turn" aria-label="Your reply">
           <TypedField />
           <ReplyList choose={choose} />
+          {isPhone && (
+            <div className="status-phone">
+              <StatusLine />
+            </div>
+          )}
         </section>
 
         <aside aria-label="Conversation and settings">
@@ -119,11 +135,23 @@ export default function Home() {
             </summary>
             <ProfileEditor />
           </details>
-          <div className="status-wrap">
-            <StatusLine />
-          </div>
+          {!isPhone && (
+            <div className="status-wrap">
+              <StatusLine />
+            </div>
+          )}
         </aside>
       </main>
+
+      {moreOpen && (
+        <MoreView
+          onBack={() => setMoreOpen(false)}
+          onShowTour={() => {
+            setMoreOpen(false);
+            tour.start();
+          }}
+        />
+      )}
 
       <TourStrip tour={tour} />
 
@@ -132,6 +160,14 @@ export default function Home() {
           <QuickPhrases choose={choose} />
           <OnScreenKeys />
         </div>
+        <button
+          type="button"
+          className="more-open"
+          data-dwell
+          onClick={() => setMoreOpen(true)}
+        >
+          More
+        </button>
         <button
           type="button"
           className="speak"
