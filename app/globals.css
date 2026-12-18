@@ -1993,7 +1993,7 @@ html:has(> body > .landing) {
     display: none;
   }
   .landing h1 {
-    font-size: 2.25rem;
+    font-size: 2.125rem;
   }
   .landing .lead {
     grid-template-columns: 1fr;
@@ -2010,6 +2010,9 @@ html:has(> body > .landing) {
   .landing .act .cta {
     width: 100%;
   }
+  .landing .act .note {
+    white-space: nowrap;
+  }
   .landing .ruler,
   .landing .playhead {
     display: none;
@@ -2018,7 +2021,7 @@ html:has(> body > .landing) {
   .landing .now-lane .inner {
     grid-template-columns: 1fr;
     min-height: 0;
-    padding: 14px 0;
+    padding: 12px 0;
   }
   .landing .lane > .caps,
   .landing .now-lane .caps {
