@@ -488,11 +488,14 @@ main {
   color: var(--ink-muted);
 }
 
+/* The caret is a border rather than a background so browsers that force
+   dark mode remap its colour to light along with the other rules; on the
+   light calling card it stays ink. */
 .caret {
   flex: none;
-  width: 4px;
+  width: 0;
   height: calc(var(--monogram-size) * 0.82);
-  background: var(--ink);
+  border-left: 4px solid var(--ink);
   animation: blink 1.1s steps(1) infinite;
 }
 

@@ -358,16 +358,19 @@ test("the app declares a light colour scheme so the ink caret stays visible in d
   const styles = await page.evaluate(() => {
     const html = getComputedStyle(document.documentElement);
     const body = getComputedStyle(document.body);
-    const caret = getComputedStyle(document.querySelector(".caret") as HTMLElement);
+    const caretElement = document.querySelector(".caret") as HTMLElement;
+    const caret = getComputedStyle(caretElement);
     return {
       colorScheme: html.colorScheme,
       background: body.backgroundColor,
-      caret: caret.backgroundColor,
+      caret: caret.borderLeftColor,
+      caretWidth: caretElement.getBoundingClientRect().width,
     };
   });
   expect(styles.colorScheme).toMatch(/light only|only light/);
   expect(styles.background).toBe("rgb(246, 247, 243)");
   expect(styles.caret).toBe("rgb(21, 32, 27)");
+  expect(styles.caretWidth).toBe(4);
 });
 
 test("no horizontal scroll or overlap at laptop sizes and under zoom", async ({ page }) => {
