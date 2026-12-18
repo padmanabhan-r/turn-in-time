@@ -1295,6 +1295,7 @@ body:has(> .landing) {
   display: block;
   height: auto;
   min-height: 100%;
+  overflow: visible;
 }
 
 html:has(> body > .landing) {
@@ -1335,6 +1336,9 @@ html:has(> body > .landing) {
 .landing main {
   display: block;
   min-height: 0;
+  padding: 0;
+  overflow: visible;
+  overscroll-behavior: auto;
 }
 
 .landing .caps {
@@ -2588,13 +2592,23 @@ body:has(.tour) {
     --keycap: 32px;
   }
 
+  /* On phones the page itself scrolls; the dock stays in thumb reach. */
   body,
   body:has(.tour) {
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: visible;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  /* The landing page is a normal scrolling document on phones too. */
+  body:has(> .landing) {
+    display: block;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
   }
 
   body:has(.tour) {
@@ -2673,12 +2687,12 @@ body:has(.tour) {
     margin-top: 4px;
   }
 
-  /* Work area: only this area scrolls. */
+  /* The page scrolls on phones, so the work area flows with it. */
   main {
     display: block;
-    overflow-y: auto;
+    overflow-y: visible;
     padding: 0 20px;
-    overscroll-behavior: contain;
+    overscroll-behavior: auto;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2791,10 +2805,14 @@ body:has(.tour) {
   }
 
   body:has(.setup) {
-    grid-template-rows: auto minmax(0, 1fr);
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: visible;
+    grid-template-rows: auto auto;
   }
 
   .setup {
+    overflow-y: visible;
     padding: 20px var(--gutter) 32px;
   }
 
@@ -2845,7 +2863,9 @@ body:has(.tour) {
     border-top: 1px solid var(--rule-strong);
     background: var(--paper-sunk);
     padding-bottom: env(safe-area-inset-bottom);
-    position: static;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
   }
 
   .keys-row {
@@ -2991,7 +3011,7 @@ body:has(.tour) {
     grid-column: 1;
     grid-row: 2;
     padding: 0 20px;
-    overflow-y: auto;
+    overflow-y: visible;
     min-height: 0;
   }
 

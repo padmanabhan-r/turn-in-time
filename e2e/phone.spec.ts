@@ -131,6 +131,40 @@ for (const size of SIZES) {
   });
 }
 
+test("the landing page, setup and the app scroll on a phone", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  await stubApis(page);
+
+  const scrollDown = async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(200, 400);
+    await page.mouse.wheel(0, 600);
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)))
+      .toBeGreaterThan(0);
+  };
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await scrollDown();
+
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { name: "Turn In Time" })).toBeVisible();
+  await scrollDown();
+
+  await page.goto("/app?demo=1");
+  await expect(page.locator(".demo-strip")).toBeVisible();
+  await scrollDown();
+
+  await context.close();
+});
+
 test("the empty state shows before the first line and the skeleton only while loading", async ({
   browser,
 }) => {
