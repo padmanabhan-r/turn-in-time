@@ -9,6 +9,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { RecallResponse, SuggestEvent, SuggestRequest } from "../lib/contract";
 import { REPLY_MODEL, RERANK_MODEL } from "../lib/fireworks";
 import { keysSaved } from "../lib/keys/keys-saved";
@@ -31,6 +32,19 @@ export function normalise(text: string): string {
     .replace(/[^\p{L}\p{N}\s]/gu, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+// Keys saved for a case, counted over hits only: null when the intended reply
+// was not offered, so a miss never gets credit for some other reply.
+export function keysSavedForReply(
+  candidates: string[],
+  intended: string,
+  typed: string,
+): number | null {
+  const wanted = normalise(intended);
+  const hitIndex = candidates.map(normalise).indexOf(wanted);
+  if (hitIndex < 0) return null;
+  return keysSaved(candidates[hitIndex], typed.length);
 }
 
 function median(values: number[]): number {
@@ -162,11 +176,15 @@ async function main() {
     if (hitIndex === 0) top1 += 1;
     if (hitIndex >= 0) top5 += 1;
 
-    // The reply the user would have spoken: the intended one when it was
-    // offered, otherwise the first candidate. Keys pressed = one per typed
+    // Keys saved is counted over hits only: a miss is left out rather than
+    // credited with whatever reply came first. Keys pressed = one per typed
     // character, letters and spaces alike, as the on-screen keys count them.
-    const spoken = hitIndex >= 0 ? outcome.candidates[hitIndex] : outcome.candidates[0] ?? "";
-    saved.push(keysSaved(spoken, caseValue.typed.length));
+    const savedForCase = keysSavedForReply(
+      outcome.candidates,
+      caseValue.intended,
+      caseValue.typed,
+    );
+    if (savedForCase !== null) saved.push(savedForCase);
   }
 
   const date = new Intl.DateTimeFormat("en-IN", {
@@ -193,9 +211,9 @@ async function main() {
     `| Top-5 hit rate | ${((top5 / cases.length) * 100).toFixed(0)}% (${top5}/${cases.length}) |`,
     `| Median time to first reply | ${median(ttfts)} ms |`,
     `| p90 time to first reply | ${percentile(ttfts, 90)} ms |`,
-    `| Mean keys saved per reply | ${(saved.reduce((a, b) => a + b, 0) / Math.max(1, saved.length)).toFixed(1)} |`,
+    `| Mean keys saved per hit | ${saved.length === 0 ? "n/a" : (saved.reduce((a, b) => a + b, 0) / saved.length).toFixed(1)} |`,
     "",
-    "A hit means the case's intended reply appears verbatim among the five, after normalising case, spacing and punctuation. Keys saved counts the non-space characters of the spoken reply minus the keys pressed for it (one per typed character).",
+    "A hit means the case's intended reply appears verbatim among the five, after normalising case, spacing and punctuation. Keys saved counts the non-space characters of the spoken reply minus the keys pressed for it (one per typed character), counted over hits only: a case whose intended reply was not offered is left out.",
   ];
   if (failures.length > 0) {
     lines.push("", `Failed calls (${failures.length}):`, ...failures.map((f) => `- ${f}`));
@@ -207,7 +225,12 @@ async function main() {
   console.log(`\nWritten to ${outPath}`);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+const isDirectRun =
+  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}
