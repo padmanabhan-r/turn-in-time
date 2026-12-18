@@ -55,6 +55,19 @@ function recognitionCtor(): RecognitionCtor | null {
 
 const subscribeNoop = () => () => {};
 
+// The microphone also hears the app's own voice. Recognition results are
+// ignored while speech synthesis is speaking and for 800 ms after it stops.
+export const SPEECH_ECHO_MS = 800;
+const SPEECH_POLL_MS = 150;
+
+function synthSpeaking(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.speechSynthesis !== "undefined" &&
+    window.speechSynthesis.speaking === true
+  );
+}
+
 // Permission refused, no usable microphone, or the recognition service could
 // not be reached: in each case the microphone cannot be relied on, so the
 // partner types instead.
@@ -79,10 +92,32 @@ export function useListener({ onInterim, onFinal }: ListenerOptions): Listener {
   const recognitionRef = useRef<RecognitionLike | null>(null);
   const shouldListenRef = useRef(false);
   const callbacksRef = useRef({ onInterim, onFinal });
+  const wasSpeakingRef = useRef(false);
+  const speechStoppedAtRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     callbacksRef.current = { onInterim, onFinal };
   }, [onInterim, onFinal]);
+
+  // True while the app is speaking and for 800 ms after it stops. Called from
+  // every recognition result and on a poll while listening, so the moment
+  // speech stops is recorded even when no result arrives.
+  const shouldIgnoreResult = useCallback((): boolean => {
+    if (synthSpeaking()) {
+      wasSpeakingRef.current = true;
+      speechStoppedAtRef.current = null;
+      return true;
+    }
+    if (wasSpeakingRef.current) {
+      wasSpeakingRef.current = false;
+      speechStoppedAtRef.current = Date.now();
+    }
+    const stoppedAt = speechStoppedAtRef.current;
+    if (stoppedAt === null) return false;
+    if (Date.now() - stoppedAt < SPEECH_ECHO_MS) return true;
+    speechStoppedAtRef.current = null;
+    return false;
+  }, []);
 
   const getRecognition = useCallback((): RecognitionLike | null => {
     if (recognitionRef.current) return recognitionRef.current;
@@ -95,6 +130,7 @@ export function useListener({ onInterim, onFinal }: ListenerOptions): Listener {
     recognition.lang = "en-US";
 
     recognition.onresult = (event) => {
+      if (shouldIgnoreResult()) return;
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
@@ -136,7 +172,7 @@ export function useListener({ onInterim, onFinal }: ListenerOptions): Listener {
 
     recognitionRef.current = recognition;
     return recognition;
-  }, []);
+  }, [shouldIgnoreResult]);
 
   const start = useCallback(() => {
     const recognition = getRecognition();
@@ -172,6 +208,14 @@ export function useListener({ onInterim, onFinal }: ListenerOptions): Listener {
       }
     }
   }, []);
+
+  // While listening, poll speech synthesis so the end of a spoken sentence is
+  // noticed even if no recognition result arrives in the meantime.
+  useEffect(() => {
+    if (!listening) return;
+    const id = setInterval(shouldIgnoreResult, SPEECH_POLL_MS);
+    return () => clearInterval(id);
+  }, [listening, shouldIgnoreResult]);
 
   useEffect(() => {
     return () => {
