@@ -194,12 +194,15 @@ normalising case, spacing and punctuation.
 
 | Measure | Result |
 |---|---|
-| Top-1 hit rate | 24% (12/50) |
-| Top-5 hit rate | 26% (13/50) |
-| Median time to first reply | 366 ms |
-| p90 time to first reply | 508 ms |
+| Top-1 hit rate | 22% (11/50) |
+| Top-5 hit rate | 28% (14/50) |
+| Median time to first reply | 480 ms |
+| p90 time to first reply | 665 ms |
+| Mean keys saved per hit | 8.0 |
 
-The 50 cases, the method and the latest run are in [eval/results.md](eval/results.md).
+Keys saved counts the non-space characters of the spoken reply minus the keys pressed for it, counted over hits
+only: a case whose intended reply was not offered is left out. The 50 cases, the method and the latest run
+(against the live link) are in [eval/results.md](eval/results.md).
 
 ## The tech, part by part
 
