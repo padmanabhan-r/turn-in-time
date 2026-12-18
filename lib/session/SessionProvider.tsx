@@ -52,7 +52,7 @@ export function SessionProvider({
       lastSaved.current = profile;
       ownProfile.current = profile;
       setPersisted(kept);
-      dispatch({ type: "profile/set", profile });
+      dispatch({ type: "profile/set", profile, keepDemo: true });
       setLoaded(true);
     });
     return () => {

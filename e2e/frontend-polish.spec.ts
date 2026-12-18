@@ -124,7 +124,7 @@ test("a very long partner line stays inside the band, scrolls to the newest word
   await page.setViewportSize({ width: 1280, height: 800 });
   await stubNoMicrophone(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
 
   const longLine =
     "Good evening, I wanted to tell you that the children are bringing their instruments and everyone is staying for supper, " +
@@ -187,7 +187,7 @@ test("the typed field shows a caret only when focused, invites typing when not, 
   await page.setViewportSize({ width: 1280, height: 800 });
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
 
   const field = page.getByLabel("Type your reply initials");
   const caret = page.locator(".caret");
@@ -242,7 +242,7 @@ test("the typed field shows a caret only when focused, invites typing when not, 
 test("spaces show at the start, in the middle and at the end", async ({ page }) => {
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByLabel("Type your reply initials")).toBeFocused();
 
   const caret = page.locator(".caret");
@@ -271,7 +271,7 @@ test("an opened letter group shows Back, Space and Delete as large targets that 
   await page.setViewportSize({ width: 1280, height: 800 });
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByLabel("Type your reply initials")).toBeFocused();
 
   await page.getByRole("button", { name: "A–F" }).click();
@@ -312,7 +312,7 @@ test("sidebar sections are separate blocks with headings, collapsible panels and
   await page.setViewportSize({ width: 1280, height: 800 });
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByLabel("Type your reply initials")).toBeFocused();
 
   await expect(page.getByRole("heading", { name: "Demo conversation" })).toBeVisible();
@@ -355,7 +355,7 @@ test("no horizontal scroll or overlap at laptop sizes and under zoom", async ({ 
 
   for (const size of sizes) {
     await page.setViewportSize(size);
-    await page.goto("/");
+    await page.goto("/app");
     await expect(page.getByLabel("Type your reply initials")).toBeFocused();
     await page.getByRole("button", { name: "Try a conversation" }).click();
     await page.getByRole("button", { name: "Next line" }).click();

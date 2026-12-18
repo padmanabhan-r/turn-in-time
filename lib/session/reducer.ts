@@ -20,7 +20,7 @@ export type SessionState = {
 };
 
 export type Action =
-  | { type: "profile/set"; profile: Profile; sessionOnly?: boolean }
+  | { type: "profile/set"; profile: Profile; sessionOnly?: boolean; keepDemo?: boolean }
   | { type: "partner/interim"; text: string }
   | { type: "partner/final"; text: string; at: number }
   | { type: "typed/set"; text: string; countsAsKey: boolean }
@@ -67,6 +67,9 @@ function addPhrase(phrases: Profile["phrases"], text: string): Profile["phrases"
 export function reducer(s: SessionState, a: Action): SessionState {
   switch (a.type) {
     case "profile/set":
+      // The saved profile finishing its load never replaces a demo already
+      // started for this visit.
+      if (a.keepDemo && s.demoProfile) return s;
       return { ...s, profile: a.profile, demoProfile: a.sessionOnly === true };
 
     case "partner/interim":
