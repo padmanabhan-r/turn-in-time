@@ -132,7 +132,7 @@ test("a very long partner line stays inside the band, scrolls to the newest word
 
   const longLine =
     "Good evening, I wanted to tell you that the children are bringing their instruments and everyone is staying for supper, " +
-    "so we should move the table by the window and make sure there are enough chairs for Ravi and Anu and the neighbours, " +
+    "so we should move the table by the window and make sure there are enough chairs for Tom and Lily and the neighbors, " +
     "and if it rains we will bring everything inside and still have a lovely evening together with music and stories, " +
     "and I nearly forgot to mention that the last bus leaves earlier on Sundays. These are the very last words.";
 
@@ -342,7 +342,7 @@ test("sidebar sections are separate blocks with headings, collapsible panels and
   await expect(history.getByRole("listitem", { name: "You said" })).toContainText("You:");
 });
 
-test("the app declares a light colour scheme so the ink caret stays visible in dark-mode browsers", async ({
+test("the app declares a light color scheme so the ink caret stays visible in dark-mode browsers", async ({
   page,
 }) => {
   await stubSpeech(page);

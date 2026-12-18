@@ -10,9 +10,9 @@ const request: SuggestRequest = {
     { who: "user", text: "Saturday is better.", at: 2 },
   ],
   profile: {
-    name: "Meera",
-    facts: ["Granddaughter Anu is learning the violin", "Follows the Kerala Blasters"],
-    style: "Short, dry humour, says 'brilliant' a lot",
+    name: "Helen",
+    facts: ["Granddaughter Lily is learning the violin", "Follows the Red Sox"],
+    style: "Short, dry humor, says 'wonderful' a lot",
   },
   recalled: ["Yes, I'd love to.", "Count me in."],
 };
@@ -38,9 +38,9 @@ describe("buildMessages", () => {
     const user = buildMessages(request)[1].content;
     expect(user).toContain("Are you coming to dinner Saturday?");
     expect(user).toContain("y i l");
-    expect(user).toContain("Meera");
-    expect(user).toContain("Granddaughter Anu is learning the violin");
-    expect(user).toContain("dry humour");
+    expect(user).toContain("Helen");
+    expect(user).toContain("Granddaughter Lily is learning the violin");
+    expect(user).toContain("dry humor");
   });
 
   it("includes recent turns and recalled phrases when present", () => {

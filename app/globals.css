@@ -480,7 +480,7 @@ main {
   content: "·";
   position: absolute;
   left: 50%;
-  /* Centred on the cap height, measured up from the baseline. */
+  /* Centered on the cap height, measured up from the baseline. */
   top: calc(var(--monogram-size) * -0.36);
   transform: translate(-50%, -50%);
   font-size: 0.18em;
@@ -489,7 +489,7 @@ main {
 }
 
 /* The caret is a border rather than a background so browsers that force
-   dark mode remap its colour to light along with the other rules; on the
+   dark mode remap its color to light along with the other rules; on the
    light calling card it stays ink. */
 .caret {
   flex: none;
@@ -858,7 +858,7 @@ details[open] > summary .disclosure-indicator {
 }
 
 /* Dwell selection: an underline fills while the pointer rests on a target.
-   No copper — the stock colour carries it, and reduced motion gets a static
+   No copper — the stock color carries it, and reduced motion gets a static
    underline instead of the fill. */
 [data-dwell].dwelling {
   position: relative;
@@ -2230,7 +2230,7 @@ html:has(> body > .landing) {
 }
 
 /* Empty reply area: explains itself before the first partner line or typed
-   letter, instead of showing grey bars. */
+   letter, instead of showing gray bars. */
 .empty {
   padding: 28px 0;
 }

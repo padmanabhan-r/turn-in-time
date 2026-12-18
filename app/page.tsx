@@ -52,7 +52,7 @@ export default function LandingPage() {
             <h2 id="turn-h">One turn, up close.</h2>
             <p>
               {
-                "Everything happens on one screen that both people can see: Sam's words across the top, Meera's replies below."
+                "Everything happens on one screen that both people can see: Sam's words across the top, Helen's replies below."
               }
             </p>
           </div>
@@ -69,7 +69,7 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="moment">
-              <span className="caps">Meera types</span>
+              <span className="caps">Helen types</span>
               <div className="frag">
                 <span className="mono">YIL</span>
               </div>
@@ -92,7 +92,7 @@ export default function LandingPage() {
                     <span>
                       <i className="m">Y</i>es, <i className="m">I</i>
                       {"'ll "}
-                      <i className="m">l</i>et Ravi know.
+                      <i className="m">l</i>et Tom know.
                     </span>
                   </li>
                   <li>
@@ -128,7 +128,7 @@ export default function LandingPage() {
               <h2 id="words-h">In her own words.</h2>
               <p>
                 {
-                  'Turn In Time keeps a short list of the person\'s own phrases and a few facts about their life, in their own browser. Replies lean on both, so Meera sounds like Meera: short, dry, and fond of "brilliant".'
+                  'Turn In Time keeps a short list of the person\'s own phrases and a few facts about their life, in their own browser. Replies lean on both, so Helen sounds like Helen: short, dry, and fond of "wonderful".'
                 }
               </p>
               <p>Every reply she speaks joins the list, so the next ones sound more like her.</p>
@@ -143,7 +143,7 @@ export default function LandingPage() {
                       <span>9 times</span>
                     </li>
                     <li>
-                      Brilliant, yes.<span>8 times</span>
+                      Wonderful, yes.<span>8 times</span>
                     </li>
                     <li>
                       Yes, why not?<span>7 times</span>
@@ -156,14 +156,14 @@ export default function LandingPage() {
                 <div>
                   <span className="caps">Things it knows</span>
                   <ul>
-                    <li>Granddaughter Anu is learning the violin</li>
-                    <li>Son Ravi lives in Bengaluru</li>
-                    <li>Drinks filter coffee, never tea</li>
-                    <li>Keeps a terrace garden of chillies</li>
+                    <li>Granddaughter Lily is learning the violin</li>
+                    <li>Son Tom lives in Boston</li>
+                    <li>Drinks black coffee, never tea</li>
+                    <li>Keeps a small backyard garden of tomatoes and basil</li>
                   </ul>
                 </div>
               </div>
-              <p className="note persona">Meera is the demo persona. She and her phrases are invented.</p>
+              <p className="note persona">Helen is the demo persona. She and her phrases are invented.</p>
             </div>
           </div>
         </section>
@@ -199,7 +199,7 @@ export default function LandingPage() {
               <h2>Private until spoken.</h2>
               <p>
                 {
-                  "Replies are drafts. They stay on Meera's side of the screen, never in the band Sam reads, until she chooses one. Her profile lives in her own browser. There is no account to make."
+                  "Replies are drafts. They stay on Helen's side of the screen, never in the band Sam reads, until she chooses one. Her profile lives in her own browser. There is no account to make."
                 }
               </p>
             </div>
@@ -240,7 +240,7 @@ export default function LandingPage() {
             <h2 id="close-h">Your turn.</h2>
             <p>
               {
-                "Play Meera at a dinner table. The browser speaks Sam's lines; you answer with a few letters."
+                "Play Helen at a dinner table. The browser speaks Sam's lines; you answer with a few letters."
               }
             </p>
           </div>

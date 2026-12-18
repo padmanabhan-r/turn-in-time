@@ -29,18 +29,18 @@ export function LandingHero() {
               Are you coming to dinner Saturday?
             </p>
             <p className="say" data-t="3 s" style={{ left: "25.5%", "--at": 0.25 } as CSSProperties}>
-              Ravi is bringing the kids.
+              Tom is bringing the kids.
             </p>
             <p className="say" data-t="6 s" style={{ left: "51%", "--at": 0.5 } as CSSProperties}>
-              Will you bring your chutney?
+              Will you bring your apple pie?
             </p>
             <p className="say" data-t="9 s" style={{ left: "76.5%", "--at": 0.75 } as CSSProperties}>
-              Anu wants to play her violin.
+              Lily wants to play her violin.
             </p>
           </div>
         </div>
         <div className="lane">
-          <span className="caps">Meera, spelling it out</span>
+          <span className="caps">Helen, spelling it out</span>
           <div className="track">
             <p className="slow">
               <i className="m">Y</i>es, <i className="m">I</i>
@@ -53,7 +53,7 @@ export function LandingHero() {
         <div className="now-lane on-stock">
           <div className="inner">
             <span className="caps">
-              Meera, with <br />
+              Helen, with <br />
               Turn In Time
             </span>
             <div className="track">

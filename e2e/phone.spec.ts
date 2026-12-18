@@ -273,7 +273,7 @@ test("the band label sits above the words and the dock holds More, Space, Delete
   expect(speaker).not.toBeNull();
   expect(listen).not.toBeNull();
   expect(words).not.toBeNull();
-  // Label and Listen share the top row, centred on the same line.
+  // Label and Listen share the top row, centered on the same line.
   const speakerMid = speaker!.y + speaker!.height / 2;
   const listenMid = listen!.y + listen!.height / 2;
   expect(Math.abs(speakerMid - listenMid)).toBeLessThan(4);

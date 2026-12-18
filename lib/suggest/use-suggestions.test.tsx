@@ -157,7 +157,7 @@ describe("useSuggestions", () => {
   it("a partner final line with empty typed calls suggest once", async () => {
     fetchMock.mockResolvedValue(
       ndjson([
-        { type: "candidate", index: 0, text: "Yes, brilliant." },
+        { type: "candidate", index: 0, text: "Yes, wonderful." },
         { type: "done", ms: 10, source: "live" },
       ]),
     );
@@ -167,7 +167,7 @@ describe("useSuggestions", () => {
       screen.getByRole("button", { name: "final" }).click();
     });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(probe().candidates).toEqual(["Yes, brilliant."]));
+    await waitFor(() => expect(probe().candidates).toEqual(["Yes, wonderful."]));
 
     const body = requestBody(0);
     expect(body.typed).toBe("");

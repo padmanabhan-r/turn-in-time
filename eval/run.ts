@@ -187,10 +187,10 @@ async function main() {
     if (savedForCase !== null) saved.push(savedForCase);
   }
 
-  const date = new Intl.DateTimeFormat("en-IN", {
+  const date = new Intl.DateTimeFormat("en-US", {
     dateStyle: "long",
     timeStyle: "short",
-    timeZone: "Asia/Kolkata",
+    timeZone: "UTC",
   }).format(new Date());
 
   const initials = cases.filter((c) => c.typed.split(/\s+/).every((t) => t.length === 1)).length;
@@ -199,7 +199,7 @@ async function main() {
   const lines = [
     "# Reply accuracy check",
     "",
-    `Run on ${date} IST, against ${BASE} (the app's real /api/recall + /api/suggest path, demo persona, keys held server-side).`,
+    `Run on ${date} UTC, against ${BASE} (the app's real /api/recall + /api/suggest path, demo persona, keys held server-side).`,
     "",
     "- Reply model: " + REPLY_MODEL,
     "- Recall model: " + RERANK_MODEL,

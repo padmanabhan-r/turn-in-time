@@ -82,7 +82,7 @@ calling card:
 - On a phone (below 900 px wide) the layout rearranges for one hand, with a
   **More** view for keys saved, spoken so far, the demo, the tour, settings
   and your profile.
-- A demo profile ("Meera") loads on the first visit. Edit it under **Your
+- A demo profile ("Helen") loads on the first visit. Edit it under **Your
   profile**; it stays in this browser, and you can export it as a file and
   import it on another machine.
 

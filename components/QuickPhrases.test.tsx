@@ -82,7 +82,7 @@ afterEach(() => {
 
 describe("isReplying", () => {
   it("is true whenever the typed field is not blank", () => {
-    const base = initialState({ name: "Meera", facts: [], style: "", phrases: [] });
+    const base = initialState({ name: "Helen", facts: [], style: "", phrases: [] });
     expect(isReplying({ ...base, typed: "y" })).toBe(true);
     expect(isReplying({ ...base, typed: "   " })).toBe(false);
     expect(isReplying({ ...base, typed: "" })).toBe(false);

@@ -20,7 +20,7 @@
   --copper: #b4471a;          /* initials inside replies (5.1:1 on paper) */
   --copper-display: #e0602a; /* monogram and band edge (large only) */
 
-  /* State colours: each means one thing only */
+  /* State colors: each means one thing only */
   --live: #2f9e63;           /* live replies */
   --saved-mode: #a86a12;     /* using saved phrases (fallback, offline, rate limited, paused) */
   --voice-error: #b8382f;    /* microphone denied or failed, on paper */
