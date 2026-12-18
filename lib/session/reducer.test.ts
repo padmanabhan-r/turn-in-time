@@ -19,6 +19,15 @@ describe("reducer", () => {
     expect(s.partnerInterim).toBe("");
   });
 
+  it("partner/final clears recalled phrases", () => {
+    let s = initialState(profile);
+    s = reducer(s, { type: "recall/set", phrases: ["Yes, I'd love to."] });
+    expect(s.recalled).toEqual(["Yes, I'd love to."]);
+
+    s = reducer(s, { type: "partner/final", text: "Coming Saturday?", at: 1000 });
+    expect(s.recalled).toEqual([]);
+  });
+
   it("typed/set with countsAsKey increments keysPressed", () => {
     let s = initialState(profile);
     s = reducer(s, { type: "typed/set", text: "y", countsAsKey: true });

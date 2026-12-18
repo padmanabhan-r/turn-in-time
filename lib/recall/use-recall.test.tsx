@@ -35,6 +35,7 @@ function Harness() {
         actions={[{ type: "partner/final", text: "Are you coming to dinner Saturday?", at: 100 }]}
       />
       <Seed label="type" actions={[{ type: "typed/set", text: "y", countsAsKey: true }]} />
+      <Seed label="speak" actions={[{ type: "user/spoke", text: "A brand new phrase.", at: 200 }]} />
       <Seed label="first-id" actions={[{ type: "recall/set", phrases: ["Keep me."] }]} />
       <output data-testid="phrase-ids">
         {JSON.stringify(state.profile.phrases.slice(0, 2))}
@@ -115,7 +116,30 @@ describe("useRecall", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("a recall failure leaves recalled unchanged and shows no error", async () => {
+  it("runs recall once per partner line even when the phrase bank grows", async () => {
+    fetchMock.mockResolvedValue(Response.json({ ids: [] }));
+    render(
+      <SessionProvider>
+        <Harness />
+      </SessionProvider>,
+    );
+    await waitFor(() => expect(phraseIds()).toHaveLength(2));
+
+    act(() => {
+      screen.getByRole("button", { name: "final" }).click();
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    // Speaking a reply adds a phrase to the bank; the partner line has not
+    // changed, so recall must not run again.
+    act(() => {
+      screen.getByRole("button", { name: "speak" }).click();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a recall failure leaves recalled cleared and shows no error", async () => {
     fetchMock.mockRejectedValue(new TypeError("network down"));
 
     render(
@@ -129,13 +153,16 @@ describe("useRecall", () => {
     });
     expect(probe().recalled).toEqual(["Keep me."]);
 
+    // A new partner line clears the previous recall; when the new one fails,
+    // nothing replaces it and no error is shown.
     act(() => {
       screen.getByRole("button", { name: "final" }).click();
     });
+    expect(probe().recalled).toEqual([]);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await new Promise((resolve) => setTimeout(resolve, 20));
 
-    expect(probe().recalled).toEqual(["Keep me."]);
+    expect(probe().recalled).toEqual([]);
     expect(probe().status).toBe("idle");
   });
 

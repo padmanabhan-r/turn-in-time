@@ -74,10 +74,11 @@ export function reducer(s: SessionState, a: Action): SessionState {
 
     case "partner/final": {
       const text = a.text.trim();
-      if (!text) return { ...s, partnerInterim: "" };
+      if (!text) return { ...s, partnerInterim: "", recalled: [] };
       return {
         ...s,
         partnerInterim: "",
+        recalled: [],
         turns: [...s.turns, { who: "partner", text, at: a.at }],
       };
     }
