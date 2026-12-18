@@ -257,6 +257,27 @@ describe("PartnerPanel", () => {
     );
   });
 
+  it("keeps a very long partner line inside a bounded, scrolling viewport", () => {
+    const longLine = Array.from({ length: 40 }, (_, i) => `word${i}`).join(" ");
+    const { container } = render(
+      <SessionProvider>
+        <Seed actions={[{ type: "partner/final", text: longLine, at: 1000 }]} />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    const viewport = band.querySelector(".partner-viewport");
+    expect(viewport).not.toBeNull();
+    const line = viewport?.querySelector(".partner");
+    expect(line).toHaveClass("partner");
+    expect(line?.textContent).toContain(longLine);
+    expect(container.querySelector(".today b")).toHaveTextContent("0");
+  });
+
   it("flipped, the band's text is still announced to screen readers in order", async () => {
     saveInputSettings({ flip: true });
     render(

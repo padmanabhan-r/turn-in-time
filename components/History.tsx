@@ -30,10 +30,15 @@ export function History() {
           <div
             key={`${turn.at}-${index}`}
             role="listitem"
-            className={`h${partner ? " them" : ""}`}
+            className={`h ${partner ? "them" : "me"}`}
             aria-label={partner ? `${PARTNER_NAME} said` : "You said"}
           >
-            <p>{turn.text}</p>
+            <p>
+              <span className="h-who" aria-hidden="true">
+                {partner ? `${PARTNER_NAME}:` : "You:"}
+              </span>{" "}
+              {turn.text}
+            </p>
           </div>
         );
       })}

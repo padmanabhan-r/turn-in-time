@@ -42,6 +42,7 @@
   /* Space and size */
   --gutter: 48px;
   --band-height: 184px;
+  --partner-max-height: 260px;
   --row-height: 66px;
   --keycap: 36px;
   --keys-height: 112px;
@@ -60,6 +61,7 @@
   :root {
     --gutter: 32px;
     --band-height: 164px;
+    --partner-max-height: 210px;
     --partner-size: 2.375rem;
     --reply-size: 1.75rem;
     --monogram-size: 4rem;
@@ -72,6 +74,7 @@
   :root {
     --gutter: 20px;
     --band-height: auto;
+    --partner-max-height: 180px;
     --partner-size: 1.75rem;
     --reply-size: 1.375rem;
     --monogram-size: 3rem;

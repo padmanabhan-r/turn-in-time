@@ -117,6 +117,25 @@ describe("choose, in the page", () => {
     expect(screen.getByLabelText("You typed y i")).toHaveTextContent("y i");
   });
 
+  it("the spoken column has headed section blocks and collapsible Settings and profile", () => {
+    render(
+      <SessionProvider>
+        <Home />
+      </SessionProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "Demo conversation" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Spoken so far" })).toBeInTheDocument();
+
+    const settings = screen.getByText("Settings", { exact: true }).closest("details");
+    const profile = screen.getByText("Your profile", { exact: true }).closest("details");
+    expect(settings).not.toBeNull();
+    expect(profile).not.toBeNull();
+    expect(settings).not.toHaveAttribute("open");
+    expect(profile).not.toHaveAttribute("open");
+    expect(settings?.querySelector(".disclosure-indicator")).toBeInTheDocument();
+    expect(profile?.querySelector(".disclosure-indicator")).toBeInTheDocument();
+  });
+
   it("the Speak key stays disabled until a first reply exists", () => {
     render(
       <SessionProvider>

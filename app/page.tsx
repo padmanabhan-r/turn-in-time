@@ -66,17 +66,32 @@ export default function Home() {
           <ReplyList choose={choose} />
         </section>
 
-        <aside aria-label="Spoken so far">
-          <DemoMode />
-          <span className="caps">Spoken so far</span>
-          <History />
+        <aside aria-label="Conversation and settings">
+          <section className="panel" aria-labelledby="demo-heading">
+            <h2 id="demo-heading" className="panel-title">
+              Demo conversation
+            </h2>
+            <DemoMode />
+          </section>
+          <section className="panel" aria-labelledby="spoken-heading">
+            <h2 id="spoken-heading" className="panel-title">
+              Spoken so far
+            </h2>
+            <History />
+          </section>
           <KeysSaved />
-          <details className="profile-details">
-            <summary className="caps">Settings</summary>
+          <details className="panel details">
+            <summary className="panel-title">
+              Settings
+              <span className="disclosure-indicator" aria-hidden="true" />
+            </summary>
             <Settings />
           </details>
-          <details className="profile-details">
-            <summary className="caps">Your profile</summary>
+          <details className="panel details">
+            <summary className="panel-title">
+              Your profile
+              <span className="disclosure-indicator" aria-hidden="true" />
+            </summary>
             <ProfileEditor />
           </details>
           <div className="status-wrap">

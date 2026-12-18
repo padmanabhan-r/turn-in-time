@@ -6,12 +6,14 @@ describe("typing helpers", () => {
     expect(appendLetter("", "Y")).toBe("y");
     expect(appendLetter("y", "I")).toBe("y i");
     expect(appendLetter("y i ", "L")).toBe("y i l");
+    expect(appendLetter(" ", "Y")).toBe(" y");
   });
 
-  it("appendSpace only adds a separator where there is none", () => {
-    expect(appendSpace("")).toBeNull();
+  it("appendSpace always adds a space, at the start, in the middle and at the end", () => {
+    expect(appendSpace("")).toBe(" ");
+    expect(appendSpace("y")).toBe("y ");
     expect(appendSpace("y i")).toBe("y i ");
-    expect(appendSpace("y i ")).toBeNull();
+    expect(appendSpace("y i ")).toBe("y i  ");
   });
 
   it("deleteLast removes one character, or nothing from an empty field", () => {

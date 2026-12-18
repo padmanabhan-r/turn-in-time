@@ -122,6 +122,32 @@ describe("ScanController", () => {
     expect(probeState()).toEqual({ typed: "b", keysPressed: 1 });
   });
 
+  it("scanning inside a letter group reaches Back, Space and Delete", () => {
+    saveInputSettings({ scan: true, scanMs: 1000 });
+    renderScan(vi.fn());
+
+    tick(); // replies → quick phrases
+    tick(); // → A–F
+    press("Enter"); // into the letters, on A
+    press("Enter"); // A
+    expect(probeState()).toEqual({ typed: "a", keysPressed: 1 });
+
+    for (let i = 0; i < 6; i++) tick(); // A → B … → Back
+    expect(document.querySelector('[data-scan="on"]')?.textContent).toBe("Back");
+    tick(); // Space
+    expect(document.querySelector('[data-scan="on"]')?.textContent).toBe("Space");
+    press("Enter");
+    expect(probeState()).toEqual({ typed: "a ", keysPressed: 2 });
+
+    tick(); // Delete
+    expect(document.querySelector('[data-scan="on"]')?.textContent).toBe("Delete");
+    press("Enter");
+    expect(probeState()).toEqual({ typed: "a", keysPressed: 3 });
+
+    tick(); // wraps to A
+    expect(document.querySelector('[data-scan="on"]')?.textContent).toBe("A");
+  });
+
   it("with reduced motion the highlight has no transition", () => {
     (window as unknown as Record<string, unknown>).matchMedia = (query: string) => ({
       matches: query === "(prefers-reduced-motion: reduce)",

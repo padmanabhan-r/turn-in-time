@@ -6,13 +6,15 @@ import {
   KEY_GROUPS,
   SPACE_GROUP_ID,
 } from "@/lib/input/key-groups";
+import { requestTypedFocus } from "@/lib/input/focus-typed";
 import { appendLetter, appendSpace, deleteLast } from "@/lib/input/typing";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useScanHighlight } from "@/components/ScanController";
 
 // The key strip: four letter groups, Space, Delete. Opening a group shows its
-// letters plus Back. Every key is one large target, and each keypress counts,
-// because the user pressed it instead of the letters it saved.
+// letters plus Back, Space and Delete, so a mistake can be fixed without going
+// back first. Every key is one large target, and each keypress counts, because
+// the user pressed it instead of the letters it saved.
 
 export function OnScreenKeys() {
   const { state, dispatch } = useSession();
@@ -28,23 +30,24 @@ export function OnScreenKeys() {
 
   function typeLetter(letter: string) {
     dispatch({ type: "typed/set", text: appendLetter(state.typed, letter), countsAsKey: true });
+    requestTypedFocus();
   }
 
   function typeSpace() {
-    const next = appendSpace(state.typed);
-    if (next !== null) {
-      dispatch({ type: "typed/set", text: next, countsAsKey: true });
-    }
+    dispatch({ type: "typed/set", text: appendSpace(state.typed), countsAsKey: true });
+    requestTypedFocus();
   }
 
   function typeDelete() {
     const next = deleteLast(state.typed);
     if (next !== null) {
       dispatch({ type: "typed/set", text: next, countsAsKey: true });
+      requestTypedFocus();
     }
   }
 
   if (openGroup) {
+    const letterCount = openGroup.letters.length;
     return (
       <div className="keyset letters" role="group" aria-label={`Letters ${openGroup.label}`}>
         {openGroup.letters.map((letter, index) => (
@@ -61,12 +64,30 @@ export function OnScreenKeys() {
         ))}
         <button
           type="button"
-          className={scan.itemClass(openGroup.id, openGroup.letters.length)}
-          data-scan={scan.itemOn(openGroup.id, openGroup.letters.length)}
+          className={scan.itemClass(openGroup.id, letterCount)}
+          data-scan={scan.itemOn(openGroup.id, letterCount)}
           data-dwell
           onClick={() => setOpenId(null)}
         >
           Back
+        </button>
+        <button
+          type="button"
+          className={scan.itemClass(openGroup.id, letterCount + 1)}
+          data-scan={scan.itemOn(openGroup.id, letterCount + 1)}
+          data-dwell
+          onClick={typeSpace}
+        >
+          Space
+        </button>
+        <button
+          type="button"
+          className={scan.itemClass(openGroup.id, letterCount + 2)}
+          data-scan={scan.itemOn(openGroup.id, letterCount + 2)}
+          data-dwell
+          onClick={typeDelete}
+        >
+          Delete
         </button>
       </div>
     );
