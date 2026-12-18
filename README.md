@@ -46,7 +46,7 @@
 
 </div>
 
-Some people speak through a typing device, after ALS, cerebral palsy or a stroke. They know exactly what they
+Some people speak through a typing device, after ALS or cerebral palsy. They know exactly what they
 want to say. The trouble is the speed: a conversation moves on while they are still typing the first sentence.
 
 Turn In Time listens to the person you are talking with. You type the first letter of each word, or a few letters,
