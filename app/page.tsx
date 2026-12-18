@@ -32,7 +32,7 @@ export default function LandingPage() {
               <h1 id="h">By the time you&apos;ve typed it, they&apos;ve moved on.</h1>
               <p>
                 {
-                  "Talk runs at about 150 words a minute. On a typing device, many people manage under 20. Turn In Time closes the gap: a few initials, five full replies in your own words, one tap to speak."
+                  "Typing with your eyes usually stays under ten words a minute. Talk runs more than ten times faster. Turn In Time closes the gap: a few initials, five full replies in your own words, one tap to speak."
                 }
               </p>
             </div>
@@ -45,6 +45,11 @@ export default function LandingPage() {
           </div>
 
           <LandingHero />
+          <p className="note source hero-source">
+            <a href="https://doi.org/10.1038/s41467-024-53873-3">
+              Source: Cai et al., Nature Communications, 2024
+            </a>
+          </p>
         </section>
 
         <section className="block wrap" id="turn" aria-labelledby="turn-h">

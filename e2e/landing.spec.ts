@@ -27,6 +27,18 @@ test("the landing page renders the headline and both actions", async ({ page }) 
   );
 });
 
+test("the speed line is sourced from the Nature Communications paper", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".landing .lead > div > p").first()).toContainText(
+    "Typing with your eyes usually stays under ten words a minute. Talk runs more than ten times faster.",
+  );
+  const source = page.getByRole("link", {
+    name: "Source: Cai et al., Nature Communications, 2024",
+  });
+  await expect(source).toBeVisible();
+  await expect(source).toHaveAttribute("href", "https://doi.org/10.1038/s41467-024-53873-3");
+});
+
 test("with reduced motion the hero shows its settled final state and no playhead", async ({
   page,
 }) => {
