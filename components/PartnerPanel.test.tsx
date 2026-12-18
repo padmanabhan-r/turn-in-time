@@ -164,7 +164,7 @@ describe("PartnerPanel", () => {
       screen.getByTestId("seed").click();
     });
 
-    expect(await screen.findByText("Meera is replying…")).toBeInTheDocument();
+    expect(await screen.findByText("Replying…")).toBeInTheDocument();
   });
 
   it("the band never shows the typed text or a draft", async () => {
@@ -184,7 +184,7 @@ describe("PartnerPanel", () => {
       screen.getByTestId("seed").click();
     });
 
-    await screen.findByText("Meera is replying…");
+    await screen.findByText("Replying…");
     const band = screen.getByRole("banner", { name: "Your partner" });
     expect(band.textContent).not.toContain("y i l");
     expect(band.textContent).not.toContain("Yes, I'd love to.");
@@ -325,14 +325,14 @@ describe("PartnerPanel", () => {
     act(() => {
       screen.getByTestId("seed").click();
     });
-    await screen.findByText("Meera is replying…");
+    await screen.findByText("Replying…");
 
     const band = screen.getByRole("banner", { name: "Your partner" });
     expect(band).toHaveClass("flipped");
     const text = band.textContent ?? "";
     expect(text.indexOf("Sam")).toBeLessThan(text.indexOf("Are you coming to dinner Saturday?"));
     expect(text.indexOf("Are you coming to dinner Saturday?")).toBeLessThan(
-      text.indexOf("Meera is replying…"),
+      text.indexOf("Replying…"),
     );
   });
 });

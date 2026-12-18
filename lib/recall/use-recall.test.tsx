@@ -1,10 +1,16 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEMO_PROFILE } from "@/lib/profile/demo-persona";
 import { useRecall } from "@/lib/recall/use-recall";
 import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
 import type { Action } from "@/lib/session/reducer";
 
 const fetchMock = vi.fn();
+
+vi.mock("idb-keyval", () => ({
+  get: vi.fn(async () => DEMO_PROFILE),
+  set: vi.fn(async () => {}),
+}));
 
 function Probe() {
   const { state } = useSession();
@@ -72,7 +78,7 @@ afterEach(() => {
 describe("useRecall", () => {
   it("calls recall on a partner final line only, then dispatches the phrase texts", async () => {
     render(
-      <SessionProvider>
+      <SessionProvider initialProfile={DEMO_PROFILE}>
         <Harness />
       </SessionProvider>,
     );
@@ -119,7 +125,7 @@ describe("useRecall", () => {
   it("runs recall once per partner line even when the phrase bank grows", async () => {
     fetchMock.mockResolvedValue(Response.json({ ids: [] }));
     render(
-      <SessionProvider>
+      <SessionProvider initialProfile={DEMO_PROFILE}>
         <Harness />
       </SessionProvider>,
     );
@@ -143,7 +149,7 @@ describe("useRecall", () => {
     fetchMock.mockRejectedValue(new TypeError("network down"));
 
     render(
-      <SessionProvider>
+      <SessionProvider initialProfile={DEMO_PROFILE}>
         <Harness />
       </SessionProvider>,
     );
@@ -170,7 +176,7 @@ describe("useRecall", () => {
     fetchMock.mockResolvedValue(new Response("nope", { status: 502 }));
 
     render(
-      <SessionProvider>
+      <SessionProvider initialProfile={DEMO_PROFILE}>
         <Harness />
       </SessionProvider>,
     );

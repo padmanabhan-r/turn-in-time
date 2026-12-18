@@ -163,7 +163,7 @@ describe("QuickPhrases", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByText("Meera is replying…")).toBeInTheDocument();
+    expect(screen.getByText("Replying…")).toBeInTheDocument();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "One moment, I'm answering." }));
@@ -173,7 +173,7 @@ describe("QuickPhrases", () => {
     expect(state.typed).toBe("y");
     expect(state.keysPressed).toBe(1);
     expect(state.candidates).toEqual(["Yes, I'd love to.", "Yes, why not?"]);
-    expect(screen.getByText("Meera is replying…")).toBeInTheDocument();
+    expect(screen.getByText("Replying…")).toBeInTheDocument();
   });
 
   it("a quick phrase is logged in history but not added to phrases", async () => {

@@ -1,8 +1,9 @@
 import { get } from "idb-keyval";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Profile } from "@/lib/contract";
+import { DEMO_PROFILE } from "@/lib/profile/demo-persona";
+import { starterProfile } from "@/lib/profile/starter";
 import {
-  DEMO_PROFILE,
   exportProfile,
   ImportError,
   importProfile,
@@ -36,17 +37,26 @@ beforeEach(() => {
 });
 
 describe("profile store", () => {
-  it("first load returns DEMO_PROFILE", async () => {
-    const { profile, persisted } = await loadProfile();
-    expect(profile).toEqual(DEMO_PROFILE);
+  it("with nothing saved, loads the starter profile and reports isNew", async () => {
+    const { profile, persisted, isNew } = await loadProfile();
+    expect(profile).toEqual(starterProfile());
+    expect(profile.name).toBe("");
     expect(persisted).toBe(true);
+    expect(isNew).toBe(true);
+    const demoTexts = new Set([
+      ...DEMO_PROFILE.facts,
+      ...DEMO_PROFILE.phrases.map((phrase) => phrase.text),
+    ]);
+    for (const fact of profile.facts) expect(demoTexts.has(fact)).toBe(false);
+    for (const phrase of profile.phrases) expect(demoTexts.has(phrase.text)).toBe(false);
   });
 
-  it("save then load round-trips", async () => {
+  it("a saved profile loads with isNew false", async () => {
     await saveProfile(custom);
-    const { profile, persisted } = await loadProfile();
+    const { profile, persisted, isNew } = await loadProfile();
     expect(profile).toEqual(custom);
     expect(persisted).toBe(true);
+    expect(isNew).toBe(false);
   });
 
   it("import of invalid JSON throws ImportError and leaves the saved profile unchanged", async () => {
@@ -68,10 +78,10 @@ describe("profile store", () => {
     expect(imported).toEqual(custom);
   });
 
-  it("IndexedDB unavailable → loadProfile returns the demo with persisted false", async () => {
+  it("storage that throws gives the starter profile, persisted false, isNew true", async () => {
     vi.mocked(get).mockRejectedValueOnce(new Error("IndexedDB unavailable"));
     const result = await loadProfile();
-    expect(result).toEqual({ profile: DEMO_PROFILE, persisted: false });
+    expect(result).toEqual({ profile: starterProfile(), persisted: false, isNew: true });
   });
 
   it("exportProfile returns a JSON blob of the profile", async () => {

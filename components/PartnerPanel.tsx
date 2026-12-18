@@ -139,7 +139,9 @@ export function PartnerPanel() {
         )}
 
         {isReplying(state) && (
-          <p className="replying caps">{state.profile.name || "You"} is replying…</p>
+          <p className="replying caps">
+            {state.profile.name ? `${state.profile.name} is replying…` : "Replying…"}
+          </p>
         )}
       </div>
       <div className="band-side">
