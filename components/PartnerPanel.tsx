@@ -152,10 +152,11 @@ export function PartnerPanel() {
         ) : (
           <div className="partner-viewport" ref={viewportRef}>
             <p className="partner" aria-live="polite">
-              {spoken}
-              {spoken && interim ? " " : ""}
-              {interim && <span className="interim">{interim}</span>}
-              {!spoken && !interim && (
+              {interim ? (
+                <span className="interim">{interim}</span>
+              ) : spoken ? (
+                spoken
+              ) : (
                 <span className="interim">
                   Their words will appear here when you press Listen.
                 </span>
