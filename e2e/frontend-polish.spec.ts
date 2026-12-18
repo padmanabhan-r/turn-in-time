@@ -342,6 +342,34 @@ test("sidebar sections are separate blocks with headings, collapsible panels and
   await expect(history.getByRole("listitem", { name: "You said" })).toContainText("You:");
 });
 
+test("the app declares a light colour scheme so the ink caret stays visible in dark-mode browsers", async ({
+  page,
+}) => {
+  await stubSpeech(page);
+  await stubApis(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/app");
+  await expect(page.getByLabel("Type your reply initials")).toBeFocused();
+
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute(
+    "content",
+    /only light/i,
+  );
+  const styles = await page.evaluate(() => {
+    const html = getComputedStyle(document.documentElement);
+    const body = getComputedStyle(document.body);
+    const caret = getComputedStyle(document.querySelector(".caret") as HTMLElement);
+    return {
+      colorScheme: html.colorScheme,
+      background: body.backgroundColor,
+      caret: caret.backgroundColor,
+    };
+  });
+  expect(styles.colorScheme).toMatch(/light only|only light/);
+  expect(styles.background).toBe("rgb(246, 247, 243)");
+  expect(styles.caret).toBe("rgb(21, 32, 27)");
+});
+
 test("no horizontal scroll or overlap at laptop sizes and under zoom", async ({ page }) => {
   await stubSpeech(page);
   await stubApis(page);

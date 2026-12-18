@@ -1,5 +1,9 @@
 /* Turn In Time design tokens: Calling card */
 :root {
+  /* The Calling card is a light theme. Tell the browser not to auto-darken
+     it, so the ink caret and text keep their contrast in dark-mode browsers. */
+  color-scheme: only light;
+
   /* Card stock and paper */
   --stock: #0f3a2c;          /* partner band, primary action */
   --stock-raised: #16473a;   /* band controls, hover on stock */

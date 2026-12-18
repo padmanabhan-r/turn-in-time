@@ -2538,7 +2538,8 @@ body:has(.tour) {
   z-index: 2;
   outline: 3px solid var(--stock);
   outline-offset: -3px;
-  box-shadow: 0 0 0 100vmax rgb(246 247 243 / 0.8);
+  /* A light veil keeps the rest of the screen dimmed but still readable. */
+  box-shadow: 0 0 0 100vmax rgb(246 247 243 / 0.25);
 }
 
 .band.spot {

@@ -232,6 +232,49 @@ describe("PartnerPanel", () => {
     expect(screen.queryByText(/replying…$/)).not.toBeInTheDocument();
   });
 
+  it("while the partner speaks again, the previous line is replaced by the fresh interim words", () => {
+    render(
+      <SessionProvider>
+        <Seed
+          actions={[
+            { type: "partner/final", text: "Are you coming to dinner Saturday?", at: 1000 },
+          ]}
+        />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    expect(screen.getByText("Are you coming to dinner Saturday?")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Listen" }));
+    const recognition = FakeSpeechRecognition.instances[0];
+    act(() => {
+      recognition.onresult?.({
+        resultIndex: 0,
+        results: [{ isFinal: false, 0: { transcript: "can we meet on Sunday" } }],
+      });
+    });
+
+    expect(screen.getByText("can we meet on Sunday")).toHaveClass("interim");
+    expect(screen.queryByText("Are you coming to dinner Saturday?")).not.toBeInTheDocument();
+    const band = screen.getByRole("banner", { name: "Your partner" });
+    expect(band.textContent).not.toContain("dinner Saturday");
+
+    act(() => {
+      recognition.onresult?.({
+        resultIndex: 1,
+        results: [
+          { isFinal: false, 0: { transcript: "can we meet on Sunday" } },
+          { isFinal: true, 0: { transcript: "Can we meet on Sunday evening?" } },
+        ],
+      });
+    });
+    expect(band).toHaveTextContent("Can we meet on Sunday evening?");
+    expect(band.textContent).not.toContain("dinner Saturday");
+  });
+
   it("the setting 'Turn your partner's words to face them' adds the flipped class to the band and survives a reload", async () => {
     const first = render(
       <SessionProvider>
