@@ -194,6 +194,38 @@ button {
   min-width: 0;
 }
 
+.partner-name {
+  margin-top: 4px;
+}
+
+.partner-name-button {
+  min-height: var(--hit-min);
+  padding: 0 4px;
+  color: var(--on-stock-muted);
+  font: 500 16px/1 var(--font-sentence);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.partner-name-button:hover {
+  color: var(--on-stock);
+}
+
+.partner-name-input {
+  min-height: var(--hit-min);
+  width: min(100%, 260px);
+  padding: 0 14px;
+  border-radius: var(--radius-key);
+  border: 1.5px solid var(--on-stock-muted);
+  background: var(--stock-raised);
+  color: var(--on-stock);
+  font: 500 20px/1 var(--font-sentence);
+}
+
+.partner-name-input::placeholder {
+  color: var(--on-stock-muted);
+}
+
 .partner-row {
   display: flex;
   align-items: flex-start;

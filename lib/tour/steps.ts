@@ -7,7 +7,7 @@ export const TOUR_GROUP_ID = "tour";
 export const TOUR_STEPS = [
   {
     target: "band",
-    text: "This is Sam's side. Press Listen and his words appear here, large enough to read across the table.",
+    text: "This is your partner's side. Press Listen and their words appear here, large enough to read across the table.",
   },
   {
     target: "typed",
@@ -28,3 +28,12 @@ export const TOUR_STEPS = [
 ] as const;
 
 export type TourTarget = (typeof TOUR_STEPS)[number]["target"];
+
+// Step 1 names the partner when there is a name (Sam in the demo, or the
+// name the user gave); otherwise it says "your partner".
+export function tourStepText(index: number, partnerName: string): string {
+  if (index === 0 && partnerName) {
+    return `This is ${partnerName}'s side. Press Listen and their words appear here, large enough to read across the table.`;
+  }
+  return TOUR_STEPS[index]?.text ?? "";
+}

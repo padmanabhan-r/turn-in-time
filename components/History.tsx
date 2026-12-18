@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PARTNER_NAME } from "@/components/PartnerPanel";
+import { usePartnerLabel } from "@/lib/session/partner";
 import { useSession } from "@/lib/session/SessionProvider";
 
 // What has been said, oldest first: the user's lines in ink, the partner's
@@ -10,6 +10,7 @@ import { useSession } from "@/lib/session/SessionProvider";
 
 export function History() {
   const { state } = useSession();
+  const partner = usePartnerLabel();
   const listRef = useRef<HTMLDivElement>(null);
   const count = state.turns.length;
 
@@ -22,20 +23,22 @@ export function History() {
     return <p className="history-empty">Nothing spoken yet.</p>;
   }
 
+  const who = partner.name ? partner.name : "Your partner";
+
   return (
     <div className="history" role="list" aria-label="Turns so far" ref={listRef}>
       {state.turns.map((turn, index) => {
-        const partner = turn.who === "partner";
+        const isPartner = turn.who === "partner";
         return (
           <div
             key={`${turn.at}-${index}`}
             role="listitem"
-            className={`h ${partner ? "them" : "me"}`}
-            aria-label={partner ? `${PARTNER_NAME} said` : "You said"}
+            className={`h ${isPartner ? "them" : "me"}`}
+            aria-label={isPartner ? `${who} said` : "You said"}
           >
             <p>
               <span className="h-who" aria-hidden="true">
-                {partner ? `${PARTNER_NAME}:` : "You:"}
+                {isPartner ? `${who}:` : "You:"}
               </span>{" "}
               {turn.text}
             </p>

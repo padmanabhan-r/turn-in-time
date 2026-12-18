@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useScanHighlight } from "@/components/ScanController";
 import { START_DEMO_EVENT } from "@/components/DemoMode";
+import { usePartnerLabel } from "@/lib/session/partner";
 import { useInputSettings } from "@/lib/settings/input";
-import { TOUR_GROUP_ID, TOUR_KEY, TOUR_STEPS } from "@/lib/tour/steps";
+import { TOUR_GROUP_ID, TOUR_KEY, TOUR_STEPS, tourStepText } from "@/lib/tour/steps";
 
 // "Show me around": a strip docked directly above the key strip that walks
 // through the five parts of the screen, spotlighting each one. It starts by
@@ -92,6 +93,7 @@ export function useTour({
 
 export function TourStrip({ tour }: { tour: Tour }) {
   const { settings: input } = useInputSettings();
+  const partner = usePartnerLabel();
   const scan = useScanHighlight();
   const sentenceRef = useRef<HTMLParagraphElement>(null);
   const step = tour.step;
@@ -132,7 +134,6 @@ export function TourStrip({ tour }: { tour: Tour }) {
 
   if (step === null) return null;
 
-  const content = TOUR_STEPS[step - 1];
   const groupClass = scan.groupClass(TOUR_GROUP_ID);
   const itemClass = (item: number) => scan.itemClass(TOUR_GROUP_ID, item);
   const backItem = 1;
@@ -165,7 +166,7 @@ export function TourStrip({ tour }: { tour: Tour }) {
         ref={sentenceRef}
         tabIndex={-1}
       >
-        {content.text}
+        {tourStepText(step - 1, partner.name)}
       </p>
       <div className="tour-acts">
         {step > 1 && (
