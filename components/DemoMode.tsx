@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, type Dispatch } from "react";
 import { DEMO_SCRIPT } from "@/lib/demo/script";
+import type { Action } from "@/lib/session/reducer";
 import { useSession } from "@/lib/session/SessionProvider";
 import { useSettings } from "@/lib/speech/settings";
 
@@ -39,36 +40,37 @@ function speakPartnerLine(text: string, userVoiceURI: string): void {
   synth.speak(utterance);
 }
 
+// Play one partner line: speak it, show it in the band, and move on. The
+// last line ends the demo and hands the user's own profile back.
+export function playDemoLine(index: number, dispatch: Dispatch<Action>, voiceURI: string): void {
+  const line = DEMO_SCRIPT[index];
+  if (!line) return;
+  speakPartnerLine(line, voiceURI);
+  dispatch({ type: "partner/final", text: line, at: Date.now() });
+  dispatch({ type: "demo/advance" });
+  if (index + 1 >= DEMO_SCRIPT.length) dispatch({ type: "demo/end" });
+}
+
+// Starting from a click is a user gesture, so the first line is spoken and
+// shown at once. The demo persona is for this session only; the user's own
+// saved profile is never overwritten by it.
+export function startDemo(dispatch: Dispatch<Action>, voiceURI: string): void {
+  dispatch({ type: "demo/start" });
+  playDemoLine(0, dispatch, voiceURI);
+}
+
 export function DemoMode({ autoStart = true }: { autoStart?: boolean } = {}) {
   const { state, dispatch } = useSession();
   const { settings } = useSettings();
   const started = state.demoActive;
   const nextIndex = state.demoNextIndex;
 
-  // Play one partner line: speak it, show it in the band, and move on. The
-  // last line ends the demo and hands the user's own profile back.
-  const playLine = useCallback(
-    (index: number) => {
-      const line = DEMO_SCRIPT[index];
-      if (!line) return;
-      speakPartnerLine(line, settings.voiceURI);
-      dispatch({ type: "partner/final", text: line, at: Date.now() });
-      dispatch({ type: "demo/advance" });
-      if (index + 1 >= DEMO_SCRIPT.length) dispatch({ type: "demo/end" });
-    },
-    [dispatch, settings.voiceURI],
-  );
-
-  // Starting from a click is a user gesture, so the first line is spoken and
-  // shown at once. The demo persona is for this session only; the user's own
-  // saved profile is never overwritten by it.
   const start = useCallback(() => {
-    dispatch({ type: "demo/start" });
-    playLine(0);
-  }, [dispatch, playLine]);
+    startDemo(dispatch, settings.voiceURI);
+  }, [dispatch, settings.voiceURI]);
 
   function nextLine() {
-    playLine(nextIndex);
+    playDemoLine(nextIndex, dispatch, settings.voiceURI);
   }
 
   // Arriving from the landing page's "Try a conversation" (/app?demo=1)
@@ -93,11 +95,11 @@ export function DemoMode({ autoStart = true }: { autoStart?: boolean } = {}) {
     function onNext() {
       const line = DEMO_SCRIPT[nextIndex];
       if (!line) return;
-      playLine(nextIndex);
+      playDemoLine(nextIndex, dispatch, settings.voiceURI);
     }
     window.addEventListener(NEXT_DEMO_EVENT, onNext);
     return () => window.removeEventListener(NEXT_DEMO_EVENT, onNext);
-  }, [nextIndex, playLine]);
+  }, [nextIndex, dispatch, settings.voiceURI]);
 
   if (!started) {
     return (

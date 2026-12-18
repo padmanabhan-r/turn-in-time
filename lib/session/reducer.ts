@@ -97,7 +97,13 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, demoNextIndex: s.demoNextIndex + 1 };
 
     case "demo/end":
-      return { ...s, profile: s.ownProfile, demoProfile: false };
+      return {
+        ...s,
+        profile: s.ownProfile,
+        demoProfile: false,
+        demoActive: false,
+        demoNextIndex: 0,
+      };
 
     case "partner/interim":
       return { ...s, partnerInterim: a.text };

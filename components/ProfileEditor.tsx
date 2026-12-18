@@ -24,7 +24,7 @@ function phraseId(text: string, taken: Set<string>): string {
 }
 
 export function ProfileEditor() {
-  const { state, dispatch, persisted } = useSession();
+  const { state, dispatch, persisted, openSetup } = useSession();
   const profile = state.profile;
   const [paste, setPaste] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
@@ -196,6 +196,10 @@ export function ProfileEditor() {
           {importMessage}
         </p>
       )}
+
+      <button type="button" className="profile-button" onClick={openSetup}>
+        Run setup again
+      </button>
 
       {confirmReset ? (
         <div className="profile-confirm" role="group" aria-label="Confirm reset">

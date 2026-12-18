@@ -20,6 +20,7 @@ export type SessionContextValue = {
   state: SessionState;
   dispatch: Dispatch<Action>;
   persisted: boolean;
+  loaded: boolean;
   hasSavedProfileChanges: boolean;
   needsSetup: boolean;
   completeSetup(profile: Profile): void;
@@ -110,6 +111,7 @@ export function SessionProvider({
         state,
         dispatch,
         persisted,
+        loaded,
         hasSavedProfileChanges,
         needsSetup,
         completeSetup,

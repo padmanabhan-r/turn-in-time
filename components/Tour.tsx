@@ -39,19 +39,22 @@ function markTourDone(): void {
 export function useTour({
   demoVisit,
   hasSavedProfileChanges,
+  setupReady = true,
 }: {
   demoVisit: boolean;
   hasSavedProfileChanges: boolean;
+  setupReady?: boolean;
 }): Tour {
   const [step, setStep] = useState<number | null>(null);
 
-  // First visit to the app: start at step 1. The start waits a tick so the
-  // first render matches the server's.
+  // First visit to the app: start at step 1 once setup is done. The start
+  // waits a tick so the first render matches the server's.
   useEffect(() => {
+    if (!setupReady) return;
     if (typeof window === "undefined" || tourDone()) return;
     const id = window.setTimeout(() => setStep((current) => current ?? 1), 0);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [setupReady]);
 
   const start = useCallback(() => setStep(1), []);
 
