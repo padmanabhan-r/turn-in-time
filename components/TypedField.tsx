@@ -74,8 +74,11 @@ export function TypedField() {
     [dispatch],
   );
 
-  // On page load the user can type straight away.
+  // On page load the user can type straight away, unless something else
+  // (such as the guided tour's sentence) has already taken focus.
   useEffect(() => {
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
     inputRef.current?.focus();
   }, []);
 

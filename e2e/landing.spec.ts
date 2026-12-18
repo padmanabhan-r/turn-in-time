@@ -79,6 +79,20 @@ test("at 390x844 the green lane starts at or above y 780", async ({ page }) => {
   expect(metrics.scrollWidth).toBe(metrics.clientWidth);
 });
 
+test("the app icon files are served and linked from the page head", async ({ page, request }) => {
+  expect((await request.get("/icon.svg")).status()).toBe(200);
+  expect((await request.get("/favicon.ico")).status()).toBe(200);
+  expect((await request.get("/apple-icon.png")).status()).toBe(200);
+
+  await page.goto("/");
+  const links = await page
+    .locator('head link[rel*="icon"]')
+    .evaluateAll((elements) => elements.map((element) => element.getAttribute("href") ?? ""));
+  expect(links.some((href) => href.includes("icon.svg"))).toBe(true);
+  expect(links.some((href) => href.includes("favicon.ico"))).toBe(true);
+  expect(links.some((href) => href.includes("apple-icon"))).toBe(true);
+});
+
 test("/app?demo=1 starts the demo on arrival, and /app without it does not", async ({ page }) => {
   await page.goto("/app?demo=1");
   // Browsers block speech without a click, so the demo waits for Next line.

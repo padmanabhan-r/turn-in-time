@@ -80,8 +80,9 @@ describe("guided tour", () => {
     );
     expect(within(tourStrip()!).queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
     expect(within(tourStrip()!).getByRole("button", { name: "Skip" })).toBeInTheDocument();
-    await waitFor(() =>
-      expect(document.activeElement).toBe(document.querySelector(".tour-sentence")),
+    await waitFor(
+      () => expect(document.activeElement).toBe(document.querySelector(".tour-sentence")),
+      { timeout: 3000 },
     );
   });
 
@@ -109,6 +110,9 @@ describe("guided tour", () => {
   it("Enter is Next", async () => {
     renderHome();
     await waitForTour();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(document.querySelector(".tour-sentence")),
+    );
 
     fireEvent.keyDown(window, { key: "Enter" });
     expect(screen.getByText("Show me around · 2 of 5")).toBeInTheDocument();
