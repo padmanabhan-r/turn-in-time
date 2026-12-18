@@ -74,6 +74,50 @@ button {
   cursor: pointer;
 }
 
+/* The demo strip sits above the band, full width, on paper with a hairline. */
+.demo-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--hit-min);
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.demo-strip-label {
+  min-width: 0;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-exit {
+  flex: none;
+  min-height: var(--hit-min);
+  padding: 0 14px;
+  color: var(--stock);
+  font: 700 16px/1 var(--font-sentence);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.demo-exit:hover {
+  background: var(--paper-sunk);
+  border-radius: var(--radius-key);
+}
+
+body:has(.demo-strip) {
+  grid-template-rows: auto minmax(var(--band-height), auto) minmax(0, 1fr) var(--keys-height);
+}
+
+body:has(.demo-strip):has(.tour) {
+  grid-template-rows:
+    auto minmax(var(--band-height), auto) minmax(0, 1fr) auto var(--keys-height);
+}
+
 /* Partner band */
 .band {
   background: var(--stock);
@@ -2557,6 +2601,18 @@ body:has(.tour) {
     grid-template-rows: auto minmax(0, 1fr) auto auto;
   }
 
+  body:has(.demo-strip) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  body:has(.demo-strip):has(.tour) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  }
+
+  .demo-strip {
+    padding: 0 20px;
+  }
+
   /* Band: label and Listen share the top row; words sit on their own lines. */
   .band {
     display: block;
@@ -3036,6 +3092,31 @@ body:has(.tour) {
 
   body:has(.setup) {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  body:has(.demo-strip) {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  body:has(.demo-strip) .demo-strip {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  body:has(.demo-strip) .band {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  body:has(.demo-strip) main {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  body:has(.demo-strip) .keys {
+    grid-column: 2;
+    grid-row: 2 / span 2;
   }
 
   body:has(.tour) {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoMode } from "@/components/DemoMode";
+import { DemoStrip } from "@/components/DemoStrip";
 import { History } from "@/components/History";
 import { KeysSaved } from "@/components/KeysSaved";
 import { MoreView } from "@/components/MoreView";
@@ -113,6 +114,7 @@ export default function Home() {
 
   return (
     <ScanController choose={choose} tour={tour}>
+      <DemoStrip />
       <PartnerPanel />
 
       <main>
