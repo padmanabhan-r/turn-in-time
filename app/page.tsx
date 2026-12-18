@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { DemoMode } from "@/components/DemoMode";
 import { History } from "@/components/History";
 import { KeysSaved } from "@/components/KeysSaved";
@@ -41,14 +41,27 @@ export default function Home() {
 
   // The one way a sentence is spoken: say it first, then log the turn. A
   // quick phrase is logged as a quick turn, leaving the draft in place.
+  // While a reply is being spoken, further chooses are ignored, so a double
+  // tap or a tap followed by Enter logs the turn once. Quick phrases are
+  // exempt: they can interrupt a reply and hold the turn.
+  const speakingRef = useRef(false);
   const choose = useCallback(
     async (text: string, opts?: { quick?: boolean }) => {
       if (!text.trim()) return;
-      await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
-      if (opts?.quick) {
-        dispatch({ type: "user/quick", text, at: Date.now() });
-      } else {
-        dispatch({ type: "user/spoke", text, at: Date.now() });
+      const quick = opts?.quick === true;
+      if (!quick) {
+        if (speakingRef.current) return;
+        speakingRef.current = true;
+      }
+      try {
+        await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
+        if (quick) {
+          dispatch({ type: "user/quick", text, at: Date.now() });
+        } else {
+          dispatch({ type: "user/spoke", text, at: Date.now() });
+        }
+      } finally {
+        if (!quick) speakingRef.current = false;
       }
     },
     [dispatch, settings.voiceURI, settings.rate],

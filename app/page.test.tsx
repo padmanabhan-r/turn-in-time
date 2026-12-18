@@ -17,10 +17,12 @@ class FakeSpeechSynthesisUtterance {
 }
 
 let currentUtterance: FakeSpeechSynthesisUtterance | null = null;
+let speakCalls = 0;
 
 const fakeSynth = {
   cancel: () => {},
   speak: (utterance: FakeSpeechSynthesisUtterance) => {
+    speakCalls += 1;
     currentUtterance = utterance;
   },
   getVoices: () => [] as SpeechSynthesisVoice[],
@@ -55,6 +57,7 @@ function probeState() {
 
 beforeEach(() => {
   currentUtterance = null;
+  speakCalls = 0;
   (window as unknown as Record<string, unknown>).speechSynthesis = fakeSynth;
   (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance =
     FakeSpeechSynthesisUtterance;
@@ -99,6 +102,38 @@ describe("choose, in the page", () => {
     expect(screen.getByRole("listitem", { name: "You said" })).toHaveTextContent(
       "Yes, I'd love to.",
     );
+  });
+
+  it("choosing the same reply twice quickly logs one turn", async () => {
+    render(
+      <SessionProvider>
+        <Home />
+        <Seed
+          actions={[
+            { type: "candidates/set", list: ["Yes, I'd love to.", "Yes, why not?"], source: "live" },
+          ]}
+        />
+        <Probe />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+
+    const speakOne = screen.getByRole("button", { name: "Speak 1" });
+    fireEvent.click(speakOne);
+    fireEvent.click(speakOne);
+
+    expect(speakCalls).toBe(1);
+    expect(currentUtterance?.text).toBe("Yes, I'd love to.");
+
+    await act(async () => {
+      currentUtterance?.onend?.();
+    });
+
+    const state = probeState();
+    expect(state.turns).toHaveLength(1);
+    expect(state.turns[0]).toMatchObject({ who: "user", text: "Yes, I'd love to." });
   });
 
   it("the monogram shows the typed letters", () => {

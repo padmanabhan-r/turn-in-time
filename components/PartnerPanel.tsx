@@ -12,6 +12,19 @@ import { useListener } from "@/lib/speech/listen";
 
 export const PARTNER_NAME = "Sam";
 
+// A partner line the microphone picked up from the app's own speech echoes a
+// user turn spoken moments ago. Compare normalised text (case, punctuation and
+// spacing set aside) and drop it when it matches or sits inside that turn.
+const USER_ECHO_MS = 10_000;
+
+function normaliseLine(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function PartnerPanel() {
   const { state, dispatch } = useSession();
   const { settings: input } = useInputSettings();
@@ -19,7 +32,20 @@ export function PartnerPanel() {
 
   const listener = useListener({
     onInterim: (text) => dispatch({ type: "partner/interim", text }),
-    onFinal: (text) => dispatch({ type: "partner/final", text, at: Date.now() }),
+    onFinal: (text) => {
+      const now = Date.now();
+      const line = normaliseLine(text);
+      const echo = state.turns.some((turn) => {
+        if (turn.who !== "user" || now - turn.at > USER_ECHO_MS) return false;
+        const said = normaliseLine(turn.text);
+        return said === line || said.includes(line);
+      });
+      if (line !== "" && echo) {
+        dispatch({ type: "partner/interim", text: "" });
+        return;
+      }
+      dispatch({ type: "partner/final", text, at: now });
+    },
   });
 
   const lastPartner = [...state.turns].reverse().find((turn) => turn.who === "partner");

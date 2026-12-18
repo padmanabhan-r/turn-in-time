@@ -278,6 +278,37 @@ describe("PartnerPanel", () => {
     expect(container.querySelector(".today b")).toHaveTextContent("0");
   });
 
+  it("a line matching the reply just spoken is dropped", () => {
+    const now = Date.now();
+    render(
+      <SessionProvider>
+        <Seed
+          actions={[
+            { type: "partner/final", text: "Are you coming to dinner Saturday?", at: now - 2000 },
+            { type: "user/spoke", text: "Yes, I'd love to.", at: now },
+          ]}
+        />
+        <PartnerPanel />
+        <Probe />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    expect(probeState().turns).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Listen to Sam" }));
+    const recognition = FakeSpeechRecognition.instances[0];
+    act(() => {
+      recognition.onresult?.({
+        resultIndex: 0,
+        results: [{ isFinal: true, 0: { transcript: "yes id love to" } }],
+      });
+    });
+
+    expect(probeState().turns).toHaveLength(2);
+  });
+
   it("flipped, the band's text is still announced to screen readers in order", async () => {
     saveInputSettings({ flip: true });
     render(

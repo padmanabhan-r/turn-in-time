@@ -160,4 +160,68 @@ describe("useListener", () => {
     act(() => hook.current.start());
     expect(hook.current.listening).toBe(true);
   });
+
+  it("a result while the app is speaking is ignored", () => {
+    const synth = { speaking: true };
+    (window as unknown as Record<string, unknown>).speechSynthesis = synth;
+    const onInterim = vi.fn();
+    const onFinal = vi.fn();
+    const { result: hook } = renderHook(() => useListener({ onInterim, onFinal }));
+
+    act(() => hook.current.start());
+    const recognition = FakeSpeechRecognition.instances[0];
+    act(() => {
+      recognition.onresult?.({
+        resultIndex: 0,
+        results: [
+          result("Yes, I'd", false),
+          result("Yes, I'd love to.", true),
+        ],
+      });
+    });
+
+    expect(onInterim).not.toHaveBeenCalled();
+    expect(onFinal).not.toHaveBeenCalled();
+    delete (window as unknown as Record<string, unknown>).speechSynthesis;
+  });
+
+  it("a result 1 s after speaking ends is kept", () => {
+    vi.useFakeTimers();
+    try {
+      const synth = { speaking: true };
+      (window as unknown as Record<string, unknown>).speechSynthesis = synth;
+      const onInterim = vi.fn();
+      const onFinal = vi.fn();
+      const { result: hook } = renderHook(() => useListener({ onInterim, onFinal }));
+
+      act(() => hook.current.start());
+      const recognition = FakeSpeechRecognition.instances[0];
+
+      // While the app speaks, the poll sees it speaking.
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      synth.speaking = false;
+      // The poll notices the speech stopped.
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      // One second later the microphone is trusted again.
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      act(() => {
+        recognition.onresult?.({
+          resultIndex: 0,
+          results: [result("Are you coming to dinner Saturday?", true)],
+        });
+      });
+
+      expect(onFinal).toHaveBeenCalledWith("Are you coming to dinner Saturday?");
+      delete (window as unknown as Record<string, unknown>).speechSynthesis;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
