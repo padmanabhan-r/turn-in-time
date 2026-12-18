@@ -1,190 +1,39 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import Home from "@/app/page";
-import { SessionProvider, useSession } from "@/lib/session/SessionProvider";
-import type { Action } from "@/lib/session/reducer";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import LandingPage, { metadata } from "@/app/page";
 
-class FakeSpeechSynthesisUtterance {
-  text: string;
-  rate = 1;
-  voice: unknown = null;
-  onend: (() => void) | null = null;
-  onerror: (() => void) | null = null;
+describe("landing page", () => {
+  it("renders the headline and both actions with the right hrefs", () => {
+    render(<LandingPage />);
 
-  constructor(text: string) {
-    this.text = text;
-  }
-}
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "By the time you've typed it, they've moved on.",
+      }),
+    ).toBeInTheDocument();
 
-let currentUtterance: FakeSpeechSynthesisUtterance | null = null;
-let speakCalls = 0;
-
-const fakeSynth = {
-  cancel: () => {},
-  speak: (utterance: FakeSpeechSynthesisUtterance) => {
-    speakCalls += 1;
-    currentUtterance = utterance;
-  },
-  getVoices: () => [] as SpeechSynthesisVoice[],
-  addEventListener: () => {},
-  removeEventListener: () => {},
-};
-
-function Probe() {
-  const { state } = useSession();
-  return (
-    <output data-testid="probe">
-      {JSON.stringify({ turns: state.turns, candidates: state.candidates })}
-    </output>
-  );
-}
-
-function Seed({ actions }: { actions: Action[] }) {
-  const { dispatch } = useSession();
-  return (
-    <button type="button" data-testid="seed" onClick={() => actions.forEach(dispatch)}>
-      seed
-    </button>
-  );
-}
-
-function probeState() {
-  return JSON.parse(screen.getByTestId("probe").textContent ?? "{}") as {
-    turns: { who: string; text: string; at: number }[];
-    candidates: string[];
-  };
-}
-
-beforeEach(() => {
-  currentUtterance = null;
-  speakCalls = 0;
-  (window as unknown as Record<string, unknown>).speechSynthesis = fakeSynth;
-  (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance =
-    FakeSpeechSynthesisUtterance;
-});
-
-afterEach(() => {
-  delete (window as unknown as Record<string, unknown>).speechSynthesis;
-  delete (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance;
-});
-
-describe("choose, in the page", () => {
-  it("dispatches user/spoke after speaking", async () => {
-    render(
-      <SessionProvider>
-        <Home />
-        <Seed
-          actions={[
-            { type: "candidates/set", list: ["Yes, I'd love to.", "Yes, why not?"], source: "live" },
-          ]}
-        />
-        <Probe />
-      </SessionProvider>,
+    const tryLinks = screen.getAllByRole("link", { name: "Try a conversation" });
+    expect(tryLinks).toHaveLength(2);
+    for (const link of tryLinks) {
+      expect(link).toHaveAttribute("href", "/app?demo=1");
+    }
+    expect(screen.getByRole("link", { name: "Open the app" })).toHaveAttribute("href", "/app");
+    expect(screen.getByRole("link", { name: "Or open the app" })).toHaveAttribute("href", "/app");
+    expect(screen.getByRole("link", { name: "How it was measured" })).toHaveAttribute(
+      "href",
+      "https://github.com/padmanabhan-r/turn-in-time/blob/main/eval/results.md",
     );
-    act(() => {
-      screen.getByTestId("seed").click();
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "Speak 1" }));
-
-    // The turn is only logged once the sentence has been spoken.
-    expect(currentUtterance?.text).toBe("Yes, I'd love to.");
-    expect(probeState().turns).toHaveLength(0);
-
-    await act(async () => {
-      currentUtterance?.onend?.();
-    });
-
-    const state = probeState();
-    expect(state.turns).toHaveLength(1);
-    expect(state.turns[0]).toMatchObject({ who: "user", text: "Yes, I'd love to." });
-    expect(state.candidates).toEqual([]);
-    expect(screen.getByRole("listitem", { name: "You said" })).toHaveTextContent(
-      "Yes, I'd love to.",
+    expect(screen.getByRole("link", { name: "Source on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/padmanabhan-r/turn-in-time",
     );
   });
 
-  it("choosing the same reply twice quickly logs one turn", async () => {
-    render(
-      <SessionProvider>
-        <Home />
-        <Seed
-          actions={[
-            { type: "candidates/set", list: ["Yes, I'd love to.", "Yes, why not?"], source: "live" },
-          ]}
-        />
-        <Probe />
-      </SessionProvider>,
+  it("sets the title and description from the comp's meta tag", () => {
+    expect(metadata.title).toBe("Turn In Time: reply while it's still your turn");
+    expect(metadata.description).toBe(
+      "For people who speak through a typing device. Type a few initials and Turn In Time offers five full replies in your own words. One tap speaks one.",
     );
-    act(() => {
-      screen.getByTestId("seed").click();
-    });
-
-    const speakOne = screen.getByRole("button", { name: "Speak 1" });
-    fireEvent.click(speakOne);
-    fireEvent.click(speakOne);
-
-    expect(speakCalls).toBe(1);
-    expect(currentUtterance?.text).toBe("Yes, I'd love to.");
-
-    await act(async () => {
-      currentUtterance?.onend?.();
-    });
-
-    const state = probeState();
-    expect(state.turns).toHaveLength(1);
-    expect(state.turns[0]).toMatchObject({ who: "user", text: "Yes, I'd love to." });
-  });
-
-  it("the monogram shows the typed letters", () => {
-    render(
-      <SessionProvider>
-        <Home />
-        <Seed actions={[{ type: "typed/set", text: "y i", countsAsKey: true }]} />
-        <Probe />
-      </SessionProvider>,
-    );
-    expect(screen.getByLabelText("Nothing typed yet")).toBeInTheDocument();
-
-    act(() => {
-      screen.getByTestId("seed").click();
-    });
-    expect(screen.getByLabelText("You typed y i")).toHaveTextContent("y i");
-  });
-
-  it("the spoken column has headed section blocks and collapsible Settings and profile", () => {
-    render(
-      <SessionProvider>
-        <Home />
-      </SessionProvider>,
-    );
-    expect(screen.getByRole("heading", { name: "Demo conversation" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Spoken so far" })).toBeInTheDocument();
-
-    const settings = screen.getByText("Settings", { exact: true }).closest("details");
-    const profile = screen.getByText("Your profile", { exact: true }).closest("details");
-    expect(settings).not.toBeNull();
-    expect(profile).not.toBeNull();
-    expect(settings).not.toHaveAttribute("open");
-    expect(profile).not.toHaveAttribute("open");
-    expect(settings?.querySelector(".disclosure-indicator")).toBeInTheDocument();
-    expect(profile?.querySelector(".disclosure-indicator")).toBeInTheDocument();
-  });
-
-  it("the Speak key stays disabled until a first reply exists", () => {
-    render(
-      <SessionProvider>
-        <Home />
-        <Seed actions={[{ type: "candidate/at", index: 0, text: "Yes, I'd love to." }]} />
-        <Probe />
-      </SessionProvider>,
-    );
-
-    expect(screen.getByRole("button", { name: "Replies coming" })).toBeDisabled();
-
-    act(() => {
-      screen.getByTestId("seed").click();
-    });
-    expect(screen.getByRole("button", { name: "Speak 1" })).toBeEnabled();
   });
 });

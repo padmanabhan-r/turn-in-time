@@ -111,7 +111,7 @@ test("the core loop: Try a conversation, type initials, press 1, keys saved clim
 }) => {
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
 
   // First visit: the invitation is there.
   await page.getByRole("button", { name: "Try a conversation" }).click();
@@ -153,7 +153,7 @@ test("offline: replies still come from the saved phrases and the status says why
 }) => {
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
 
   await page.getByRole("button", { name: "Try a conversation" }).click();
   await page.getByRole("button", { name: "Next line" }).click();
@@ -173,7 +173,7 @@ test("offline: replies still come from the saved phrases and the status says why
 test("one-switch mode: a whole turn with the switch keys only", async ({ page }) => {
   await stubSpeech(page);
   await stubApis(page);
-  await page.goto("/");
+  await page.goto("/app");
 
   await page.getByRole("button", { name: "Try a conversation" }).click();
   await page.getByRole("button", { name: "Next line" }).click();

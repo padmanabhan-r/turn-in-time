@@ -1,0 +1,78 @@
+import { expect, test } from "@playwright/test";
+
+// The landing page at "/" and its links into the app at "/app".
+
+test("the landing page renders the headline and both actions", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "By the time you've typed it, they've moved on." }),
+  ).toBeVisible();
+
+  const tryLinks = page.getByRole("link", { name: "Try a conversation" });
+  await expect(tryLinks).toHaveCount(2);
+  for (let i = 0; i < 2; i++) {
+    await expect(tryLinks.nth(i)).toHaveAttribute("href", "/app?demo=1");
+  }
+  await expect(page.getByRole("link", { name: "Open the app", exact: true })).toHaveAttribute("href", "/app");
+  await expect(page.getByRole("link", { name: "Or open the app", exact: true })).toHaveAttribute("href", "/app");
+  await expect(page.getByRole("link", { name: "How it was measured", exact: true })).toHaveAttribute(
+    "href",
+    "https://github.com/padmanabhan-r/turn-in-time/blob/main/eval/results.md",
+  );
+  await expect(page.getByRole("link", { name: "Source on GitHub", exact: true })).toHaveAttribute(
+    "href",
+    "https://github.com/padmanabhan-r/turn-in-time",
+  );
+});
+
+test("with reduced motion the hero shows its settled final state and no playhead", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  const state = await page.evaluate(() => {
+    const says = Array.from(document.querySelectorAll<HTMLElement>(".landing .say"));
+    const slow = document.querySelector<HTMLElement>(".landing .slow");
+    const said = document.querySelector<HTMLElement>(".landing .said");
+    const mono = document.querySelector<HTMLElement>(".landing .now-lane .mono");
+    const playhead = document.querySelector<HTMLElement>(".landing .playhead");
+    return {
+      says: says.map((el) => getComputedStyle(el).opacity),
+      slowClip: slow ? getComputedStyle(slow).clipPath : "",
+      said: said ? getComputedStyle(said).opacity : "",
+      mono: mono ? getComputedStyle(mono).opacity : "",
+      playhead: playhead ? getComputedStyle(playhead).opacity : "",
+    };
+  });
+
+  expect(state.says.length).toBe(4);
+  for (const opacity of state.says) expect(opacity).toBe("1");
+  expect(state.slowClip).toBe("none");
+  expect(state.said).toBe("1");
+  expect(state.mono).toBe("1");
+  expect(state.playhead).toBe("0");
+});
+
+test("at 390x844 the green lane shows on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const lane = page.locator(".landing .now-lane");
+  await expect(lane).toBeVisible();
+  const box = await lane.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.y).toBeLessThan(844);
+});
+
+test("/app?demo=1 starts the demo on arrival, and /app without it does not", async ({ page }) => {
+  await page.goto("/app?demo=1");
+  await expect(page.getByRole("button", { name: "Next line" })).toBeVisible();
+
+  await page.goto("/app");
+  await expect(page.getByRole("button", { name: "Try a conversation" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next line" })).toHaveCount(0);
+});

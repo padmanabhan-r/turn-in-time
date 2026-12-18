@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DEMO_SCRIPT } from "@/lib/demo/script";
 import { DEMO_PROFILE } from "@/lib/profile/store";
 import { useSession } from "@/lib/session/SessionProvider";
@@ -54,6 +54,19 @@ export function DemoMode() {
     setNextIndex(nextIndex + 1);
     if (nextIndex + 1 >= DEMO_SCRIPT.length) endDemo();
   }
+
+  // Arriving from the landing page's "Try a conversation" (/app?demo=1)
+  // starts the demo at once, exactly as the button in the app does. The
+  // start waits a tick so the first render matches the server's.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("demo") !== "1") return;
+    const id = window.setTimeout(() => {
+      dispatch({ type: "profile/set", profile: DEMO_PROFILE, sessionOnly: true });
+      setStarted(true);
+      setNextIndex(0);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [dispatch]);
 
   if (!started) {
     return (

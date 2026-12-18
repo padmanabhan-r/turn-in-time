@@ -1,133 +1,268 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LandingHero } from "@/components/LandingHero";
 
-import { useCallback, useRef } from "react";
-import { DemoMode } from "@/components/DemoMode";
-import { History } from "@/components/History";
-import { KeysSaved } from "@/components/KeysSaved";
-import { OnScreenKeys } from "@/components/OnScreenKeys";
-import { QuickPhrases } from "@/components/QuickPhrases";
-import { PartnerPanel } from "@/components/PartnerPanel";
-import { ProfileEditor } from "@/components/ProfileEditor";
-import { ReplyList } from "@/components/ReplyList";
-import { ScanController } from "@/components/ScanController";
-import { Settings } from "@/components/Settings";
-import { StatusLine } from "@/components/StatusLine";
-import { TypedField } from "@/components/TypedField";
-import { useDwell } from "@/lib/input/dwell";
-import { useRecall } from "@/lib/recall/use-recall";
-import { useInputSettings } from "@/lib/settings/input";
-import { useSession } from "@/lib/session/SessionProvider";
-import { speak } from "@/lib/speech/speak";
-import { useSettings } from "@/lib/speech/settings";
-import { useSuggestions } from "@/lib/suggest/use-suggestions";
+export const metadata: Metadata = {
+  title: "Turn In Time: reply while it's still your turn",
+  description:
+    "For people who speak through a typing device. Type a few initials and Turn In Time offers five full replies in your own words. One tap speaks one.",
+};
 
-// App shell in the comp's layout: partner band on top, the user's work area
-// (typed field and replies, spoken column aside), and the key strip below.
-// Each region is filled in by its feature.
-
-export default function Home() {
-  const { state, dispatch } = useSession();
-  const { settings } = useSettings();
-  const { settings: input } = useInputSettings();
-
-  // Resting the pointer on a key or reply presses it, when enabled.
-  useDwell({ enabled: input.dwell, ms: input.dwellMs });
-
-  // Keeps the five replies in step with the typed letters and the partner.
-  useSuggestions();
-
-  // Once per partner line, brings the user's own phrases forward.
-  useRecall();
-
-  // The one way a sentence is spoken: say it first, then log the turn. A
-  // quick phrase is logged as a quick turn, leaving the draft in place.
-  // While a reply is being spoken, further chooses are ignored, so a double
-  // tap or a tap followed by Enter logs the turn once. Quick phrases are
-  // exempt: they can interrupt a reply and hold the turn.
-  const speakingRef = useRef(false);
-  const choose = useCallback(
-    async (text: string, opts?: { quick?: boolean }) => {
-      if (!text.trim()) return;
-      const quick = opts?.quick === true;
-      if (!quick) {
-        if (speakingRef.current) return;
-        speakingRef.current = true;
-      }
-      try {
-        await speak(text, { voiceURI: settings.voiceURI || undefined, rate: settings.rate });
-        if (quick) {
-          dispatch({ type: "user/quick", text, at: Date.now() });
-        } else {
-          dispatch({ type: "user/spoke", text, at: Date.now() });
-        }
-      } finally {
-        if (!quick) speakingRef.current = false;
-      }
-    },
-    [dispatch, settings.voiceURI, settings.rate],
-  );
-
-  const current = state.candidates[0] ?? "";
-
+export default function LandingPage() {
   return (
-    <ScanController choose={choose}>
-      <PartnerPanel />
+    <div className="landing">
+      <header className="wrap top">
+        <Link className="wordmark" href="/">
+          Turn In Time
+        </Link>
+        <nav aria-label="Main">
+          <a className="link how" href="#turn">
+            How it works
+          </a>
+          <Link className="link" href="/app">
+            Open the app
+          </Link>
+        </nav>
+      </header>
 
       <main>
-        <section className="turn" aria-label="Your reply">
-          <TypedField />
-          <ReplyList choose={choose} />
+        <section className="wrap hero" aria-labelledby="h">
+          <div className="lead">
+            <div>
+              <h1 id="h">By the time you&apos;ve typed it, they&apos;ve moved on.</h1>
+              <p>
+                {
+                  "Talk runs at about 150 words a minute. On a typing device, many people manage under 20. Turn In Time closes the gap: a few initials, five full replies in your own words, one tap to speak."
+                }
+              </p>
+            </div>
+            <div className="act">
+              <Link className="cta" href="/app?demo=1">
+                Try a conversation
+              </Link>
+              <p className="note">No microphone needed. About two minutes.</p>
+            </div>
+          </div>
+
+          <LandingHero />
         </section>
 
-        <aside aria-label="Conversation and settings">
-          <section className="panel" aria-labelledby="demo-heading">
-            <h2 id="demo-heading" className="panel-title">
-              Demo conversation
-            </h2>
-            <DemoMode />
-          </section>
-          <section className="panel" aria-labelledby="spoken-heading">
-            <h2 id="spoken-heading" className="panel-title">
-              Spoken so far
-            </h2>
-            <History />
-          </section>
-          <KeysSaved />
-          <details className="panel details">
-            <summary className="panel-title">
-              Settings
-              <span className="disclosure-indicator" aria-hidden="true" />
-            </summary>
-            <Settings />
-          </details>
-          <details className="panel details">
-            <summary className="panel-title">
-              Your profile
-              <span className="disclosure-indicator" aria-hidden="true" />
-            </summary>
-            <ProfileEditor />
-          </details>
-          <div className="status-wrap">
-            <StatusLine />
+        <section className="block wrap" id="turn" aria-labelledby="turn-h">
+          <div className="intro">
+            <h2 id="turn-h">One turn, up close.</h2>
+            <p>
+              {
+                "Everything happens on one screen that both people can see: Sam's words across the top, Meera's replies below."
+              }
+            </p>
           </div>
-        </aside>
+          <div className="moments">
+            <div className="moment">
+              <span className="caps">Sam speaks</span>
+              <div className="frag">
+                <div className="band">Are you coming to dinner Saturday?</div>
+              </div>
+              <p>
+                {
+                  "The screen listens and shows Sam's words as he says them, large enough for the whole table."
+                }
+              </p>
+            </div>
+            <div className="moment">
+              <span className="caps">Meera types</span>
+              <div className="frag">
+                <span className="mono">YIL</span>
+              </div>
+              <p>She types the first letter of each word she means. Whole words work too, mixed in.</p>
+            </div>
+            <div className="moment">
+              <span className="caps">Five replies arrive</span>
+              <div className="frag">
+                <ol>
+                  <li className="on">
+                    <span className="k">1</span>
+                    <span>
+                      <i className="m">Y</i>es, <i className="m">I</i>
+                      {"'d "}
+                      <i className="m">l</i>ove to.
+                    </span>
+                  </li>
+                  <li>
+                    <span className="k">2</span>
+                    <span>
+                      <i className="m">Y</i>es, <i className="m">I</i>
+                      {"'ll "}
+                      <i className="m">l</i>et Ravi know.
+                    </span>
+                  </li>
+                  <li>
+                    <span className="k">3</span>
+                    <span>
+                      <i className="m">Y</i>es, <i className="m">I</i>
+                      {"'d "}
+                      <i className="m">l</i>ike that.
+                    </span>
+                  </li>
+                </ol>
+              </div>
+              <p>
+                Full sentences, written the way she talks. The copper letters show why each one fits.
+              </p>
+            </div>
+            <div className="moment">
+              <span className="caps">One tap speaks</span>
+              <div className="frag">
+                <span className="speakkey">Speak</span>
+              </div>
+              <p>
+                A tap, a number key or a switch press says it aloud. Nothing is ever spoken until she
+                chooses.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="block wrap" aria-labelledby="words-h">
+          <div className="words">
+            <div>
+              <h2 id="words-h">In her own words.</h2>
+              <p>
+                {
+                  'Turn In Time keeps a short list of the person\'s own phrases and a few facts about their life, in their own browser. Replies lean on both, so Meera sounds like Meera: short, dry, and fond of "brilliant".'
+                }
+              </p>
+              <p>Every reply she speaks joins the list, so the next ones sound more like her.</p>
+            </div>
+            <div>
+              <div className="bank">
+                <div>
+                  <span className="caps">Phrases she uses</span>
+                  <ul>
+                    <li>
+                      {"Yes, I'd love to."}
+                      <span>9 times</span>
+                    </li>
+                    <li>
+                      Brilliant, yes.<span>8 times</span>
+                    </li>
+                    <li>
+                      Yes, why not?<span>7 times</span>
+                    </li>
+                    <li>
+                      Could you say that again?<span>6 times</span>
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <span className="caps">Things it knows</span>
+                  <ul>
+                    <li>Granddaughter Anu is learning the violin</li>
+                    <li>Son Ravi lives in Bengaluru</li>
+                    <li>Drinks filter coffee, never tea</li>
+                    <li>Keeps a terrace garden of chillies</li>
+                  </ul>
+                </div>
+              </div>
+              <p className="note persona">Meera is the demo persona. She and her phrases are invented.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="block wrap ways" aria-labelledby="ways-h">
+          <div className="intro">
+            <h2 id="ways-h">However you type.</h2>
+            <p>Every control is at least 56 pixels across, and every action has more than one way in.</p>
+          </div>
+          <dl>
+            <dt className="caps">Touch or stylus</dt>
+            <dd>Big letter groups, big replies. Tap a group to open its letters.</dd>
+            <dt className="caps">Keyboard</dt>
+            <dd>Type initials, press 1 to 6 to choose a reply, Enter to speak.</dd>
+            <dt className="caps">One switch</dt>
+            <dd>A highlight steps through replies and letter groups. One press selects.</dd>
+            <dt className="caps">Hover to select</dt>
+            <dd>Rest the pointer or a head mouse on a reply for a moment to choose it.</dd>
+            <dt className="caps">Holding the turn</dt>
+            <dd>
+              {
+                "Quick phrases like “One moment, I'm answering.” keep the conversation from moving on."
+              }
+            </dd>
+            <dt className="caps">Facing the partner</dt>
+            <dd>Turn the band around so the person opposite can check their words were heard right.</dd>
+          </dl>
+        </section>
+
+        <section className="block wrap" aria-label="Privacy and speed">
+          <div className="pair">
+            <div>
+              <h2>Private until spoken.</h2>
+              <p>
+                {
+                  "Replies are drafts. They stay on Meera's side of the screen, never in the band Sam reads, until she chooses one. Her profile lives in her own browser. There is no account to make."
+                }
+              </p>
+            </div>
+            <div>
+              <h2>Fast enough to keep up.</h2>
+              <div
+                className="mini"
+                role="img"
+                aria-label="First reply after a median of 0.37 seconds, on a ruler from 0 to 1 second"
+              >
+                <div className="mini-r">
+                  <span style={{ left: 0 }}>0 s</span>
+                  <span style={{ left: "50%" }}>0.5 s</span>
+                  <span style={{ left: "100%" }}>1 s</span>
+                </div>
+                <div className="mini-t">
+                  <i style={{ left: "37%" }} />
+                  <b style={{ left: "37%" }}>0.37 s · first reply, median</b>
+                </div>
+              </div>
+              <p>
+                Across 50 test conversations on 17 December 2026, the first reply arrived in a median
+                of 0.37 seconds. Replies come from open-weight models served by Fireworks AI.
+              </p>
+              <p className="note source">
+                <a href="https://github.com/padmanabhan-r/turn-in-time/blob/main/eval/results.md">
+                  How it was measured
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
 
-      <nav className="keys" aria-label="Keys">
-        <div className="keys-row">
-          <QuickPhrases choose={choose} />
-          <OnScreenKeys />
+      <section className="close on-stock" aria-labelledby="close-h">
+        <div className="wrap">
+          <div>
+            <h2 id="close-h">Your turn.</h2>
+            <p>
+              {
+                "Play Meera at a dinner table. The browser speaks Sam's lines; you answer with a few letters."
+              }
+            </p>
+          </div>
+          <div className="acts">
+            <Link className="cta light" href="/app?demo=1">
+              Try a conversation
+            </Link>
+            <Link className="link" href="/app">
+              Or open the app
+            </Link>
+          </div>
         </div>
-        <button
-          type="button"
-          className="speak"
-          data-dwell
-          disabled={!current}
-          onClick={() => void choose(current)}
-        >
-          {current ? "Speak 1" : "Replies coming"}
-        </button>
-      </nav>
-    </ScanController>
+      </section>
+
+      <footer>
+        <div className="wrap">
+          <span className="wordmark">Turn In Time</span>
+          <a className="link note" href="https://github.com/padmanabhan-r/turn-in-time">
+            Source on GitHub
+          </a>
+        </div>
+      </footer>
+    </div>
   );
 }
