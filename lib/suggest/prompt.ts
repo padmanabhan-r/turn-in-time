@@ -13,6 +13,7 @@ export function buildMessages(req: SuggestRequest): { role: "system" | "user"; c
     "Write exactly five different replies for the user to say, one per line,",
     "no numbering, no quotes, no extra words before or after.",
     "Each reply must begin with words whose first letters match the typed letters in order, and use each typed whole word exactly.",
+    "Every reply must be a natural, grammatical sentence that a person would really say; never change, misspell or invent a word to fit the letters, and when a word does not fit, pick a different real word that starts with that letter.",
     "Write in the user's own voice and phrasing as the profile and their past phrases describe; use the facts about them where they fit.",
     "When one of the user's past phrases answers the partner, reuse it word for word.",
     "Keep each reply short enough to say in one breath.",

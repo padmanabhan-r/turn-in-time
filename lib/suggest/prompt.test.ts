@@ -34,6 +34,40 @@ describe("buildMessages", () => {
     expect(system).toContain("no numbering");
   });
 
+  it("asks for natural, grammatical sentences and real words rather than bending words to fit", () => {
+    const system = buildMessages(request)[0].content;
+    expect(system).toContain("natural, grammatical sentence");
+    expect(system).toContain("never change, misspell or invent a word");
+    expect(system).toContain("pick a different real word that starts with that letter");
+  });
+
+  it("carries a whole typed word and the partner's question in the user message", () => {
+    const messages = buildMessages({
+      ...request,
+      typed: "o c extra",
+      partner: "Will you make your lemon rice?",
+      recent: [],
+      recalled: [],
+      profile: {
+        name: "",
+        facts: [
+          "Teaches maths at a school",
+          "Loves filter coffee",
+          "Makes the family's lemon rice",
+        ],
+        style: "",
+      },
+    });
+    const system = messages[0].content;
+    const user = messages[1].content;
+    expect(system).toContain("use each typed whole word exactly");
+    expect(system).toContain("natural, grammatical sentence");
+    expect(user).toContain("Typed: o c extra");
+    expect(user).toContain("Partner said: Will you make your lemon rice?");
+    expect(user).toContain("Makes the family's lemon rice");
+    expect(user).not.toContain("The user's name:");
+  });
+
   it("the user message carries the partner line, the typed letters and the profile", () => {
     const user = buildMessages(request)[1].content;
     expect(user).toContain("Are you coming to dinner Saturday?");
