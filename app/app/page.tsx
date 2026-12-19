@@ -18,7 +18,6 @@ import { StatusLine } from "@/components/StatusLine";
 import { TourStrip, useTour } from "@/components/Tour";
 import { TypedField } from "@/components/TypedField";
 import { useDwell } from "@/lib/input/dwell";
-import { useIsPhone } from "@/lib/layout/use-is-phone";
 import { useRecall } from "@/lib/recall/use-recall";
 import { useInputSettings } from "@/lib/settings/input";
 import { useSession } from "@/lib/session/SessionProvider";
@@ -46,7 +45,6 @@ export default function Home() {
     hasSavedProfileChanges,
     setupReady: loaded && (state.demoActive || demoVisit || !needsSetup),
   });
-  const isPhone = useIsPhone();
   const [moreOpen, setMoreOpen] = useState(false);
   const showSetup = needsSetup && !state.demoActive && !demoVisit;
 
@@ -121,11 +119,9 @@ export default function Home() {
         <section className="turn" aria-label="Your reply">
           <TypedField />
           <ReplyList choose={choose} />
-          {isPhone && (
-            <div className="status-phone">
-              <StatusLine />
-            </div>
-          )}
+          <div className="status-inline">
+            <StatusLine />
+          </div>
         </section>
 
         <aside aria-label="Conversation and settings">
@@ -159,11 +155,6 @@ export default function Home() {
             </summary>
             <ProfileEditor />
           </details>
-          {!isPhone && (
-            <div className="status-wrap">
-              <StatusLine />
-            </div>
-          )}
         </aside>
       </main>
 
