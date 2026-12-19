@@ -172,6 +172,69 @@ test("offline: replies still come from the saved phrases and the status says why
   await expect(page.getByRole("status")).toContainText("Offline. Using your saved phrases.");
 });
 
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`desktop ${size.width}x${size.height}: the offline status is in view without scrolling`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize(size);
+    await stubSpeech(page);
+    await stubApis(page);
+    await page.goto("/app?demo=1");
+
+    await page.locator(".empty .next-line").click();
+    await expect(page.getByRole("banner", { name: "Your partner" })).toContainText(FIRST_LINE);
+
+    await context.setOffline(true);
+    await typeInitials(page, "i l");
+
+    const status = page.getByRole("status");
+    await expect(status).toContainText("Offline. Using your saved phrases.");
+    await expect(page.locator(".status .sdot")).toHaveCSS(
+      "background-color",
+      "rgb(168, 106, 18)",
+    );
+    const retry = status.getByRole("button", { name: "Try live replies again" });
+    await expect(retry).toBeVisible();
+
+    // The status line sits under the replies, inside the viewport, with the
+    // page and the work area both unscrolled.
+    const placement = await page.evaluate(() => {
+      const line = document.querySelector(".status") as HTMLElement;
+      const rect = line.getBoundingClientRect();
+      const turn = document.querySelector(".turn") as HTMLElement;
+      const replies = document.querySelector('ol[aria-label="Replies"]') as HTMLElement;
+      return {
+        inView: rect.top >= 0 && rect.bottom <= window.innerHeight,
+        belowReplies: rect.top >= replies.getBoundingClientRect().top,
+        pageScroll: window.scrollY,
+        turnScroll: turn.scrollTop,
+        inAside: document.querySelector("aside .status") !== null,
+      };
+    });
+    expect(placement).toEqual({
+      inView: true,
+      belowReplies: true,
+      pageScroll: 0,
+      turnScroll: 0,
+      inAside: false,
+    });
+
+    // Back online, the retry button returns the line to live replies.
+    await context.setOffline(false);
+    await retry.click();
+    await expect(status).toContainText("Live replies");
+    await expect(status.getByRole("button")).toHaveCount(0);
+    await expect(page.locator(".status .sdot")).toHaveCSS(
+      "background-color",
+      "rgb(47, 158, 99)",
+    );
+  });
+}
+
 test("one-switch mode: a whole turn with the switch keys only", async ({ page }) => {
   await stubSpeech(page);
   await stubApis(page);

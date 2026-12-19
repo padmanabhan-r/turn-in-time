@@ -1039,11 +1039,9 @@ details[open] > summary .disclosure-indicator {
   cursor: pointer;
 }
 
-.status-wrap {
+.status-inline {
   flex: none;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: var(--hairline) solid var(--rule);
+  padding: 8px 0;
 }
 
 .status {
@@ -2505,7 +2503,6 @@ body:has(.setup) {
   cursor: default;
 }
 
-.status-phone,
 .more {
   display: none;
 }
@@ -2882,13 +2879,6 @@ body:has(.tour) {
   .setup-start,
   .setup-skip {
     width: 100%;
-  }
-
-  .status-phone {
-    display: block;
-    padding: 8px 0;
-    border: 0;
-    margin: 0;
   }
 
   .status {
