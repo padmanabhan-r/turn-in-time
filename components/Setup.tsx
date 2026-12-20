@@ -30,6 +30,7 @@ export function Setup({ onDone }: { onDone?: () => void }) {
   const { settings, updateSettings } = useSettings();
   const profile = state.profile;
   const voiceId = useId();
+  const nameId = useId();
 
   const profileTexts = new Set(profile.phrases.map((phrase) => phrase.text));
   const [name, setName] = useState(profile.name);
@@ -131,6 +132,10 @@ export function Setup({ onDone }: { onDone?: () => void }) {
         <p className="setup-intro">
           When someone talks to you, it listens and shows their words here.
         </p>
+        <p className="setup-intro">
+          Setting it up for someone else? Fill it in for them: their name, what they often say, and
+          a few things about them.
+        </p>
         {!persisted && (
           <p className="profile-notice">
             {"This browser won't keep your profile after you close it."}
@@ -138,16 +143,20 @@ export function Setup({ onDone }: { onDone?: () => void }) {
         )}
 
         <form className="setup-form" onSubmit={handleStart}>
-          <label className="setup-field">
-            <span className="caps">Your name</span>
+          <div className="setup-field">
+            <label className="caps" htmlFor={nameId}>
+              Name of the person who&apos;ll use this
+            </label>
             <input
+              id={nameId}
               type="text"
               maxLength={40}
               autoComplete="off"
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-          </label>
+            <span className="setup-hint">Optional.</span>
+          </div>
 
           <fieldset className="setup-field setup-phrases">
             <legend className="caps">Things you often say</legend>

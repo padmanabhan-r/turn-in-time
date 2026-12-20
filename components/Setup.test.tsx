@@ -98,7 +98,7 @@ beforeEach(() => {
 });
 
 describe("Setup", () => {
-  it("renders the heading and both intro sentences word for word", () => {
+  it("renders the heading and all three intro sentences word for word", () => {
     renderSetup();
     expect(screen.getByRole("heading", { name: "Turn In Time" })).toBeInTheDocument();
     expect(
@@ -107,6 +107,19 @@ describe("Setup", () => {
     expect(
       screen.getByText("When someone talks to you, it listens and shows their words here."),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Setting it up for someone else? Fill it in for them: their name, what they often say, and a few things about them.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("the name field says who it is for and marks itself optional", () => {
+    renderSetup();
+    expect(
+      screen.getByRole("textbox", { name: "Name of the person who'll use this" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Optional.")).toHaveClass("setup-hint");
   });
 
   it("shows 12 starter phrases ticked, and unticking one leaves it out of the saved profile", async () => {
@@ -167,7 +180,7 @@ describe("Setup", () => {
   it("Start talking saves name, ticked plus own phrases and facts, then calls onDone", async () => {
     const { onDone } = renderSetup();
     await waitFor(() => expect(probe().needsSetup).toBe(true));
-    fireEvent.change(screen.getByRole("textbox", { name: "Your name" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Name of the person who'll use this" }), {
       target: { value: "Asha" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Add your own" }));
@@ -236,6 +249,6 @@ describe("Setup", () => {
 
   it("the name input caps at 40 characters", () => {
     renderSetup();
-    expect(screen.getByRole("textbox", { name: "Your name" })).toHaveAttribute("maxlength", "40");
+    expect(screen.getByRole("textbox", { name: "Name of the person who'll use this" })).toHaveAttribute("maxlength", "40");
   });
 });

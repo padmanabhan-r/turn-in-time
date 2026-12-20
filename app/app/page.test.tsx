@@ -240,7 +240,7 @@ describe("choose, in the page", () => {
       </SessionProvider>,
     );
     await screen.findByRole("heading", { name: "Turn In Time" });
-    fireEvent.change(screen.getByRole("textbox", { name: "Your name" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Name of the person who'll use this" }), {
       target: { value: "Asha" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Start talking" }));
@@ -359,7 +359,7 @@ describe("choose, in the page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run setup again" }));
 
     expect(await screen.findByRole("heading", { name: "Turn In Time" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Your name" })).toHaveValue("Asha");
+    expect(screen.getByRole("textbox", { name: "Name of the person who'll use this" })).toHaveValue("Asha");
     expect(screen.getByRole("textbox", { name: "A few things about you" })).toHaveValue(
       "Likes tea",
     );

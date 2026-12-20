@@ -389,8 +389,48 @@ describe("PartnerPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("Add their name opens one inline input; Enter saves and the band, button and history use it", () => {
+  it("Add their name is hidden with no name, not listening and no partner turn", () => {
     renderPanel();
+    expect(screen.queryByRole("button", { name: "Add their name" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change name" })).not.toBeInTheDocument();
+  });
+
+  it("Add their name appears once listening", () => {
+    renderPanel();
+    expect(screen.queryByRole("button", { name: "Add their name" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Listen" }));
+    expect(screen.getByRole("button", { name: "Add their name" })).toBeInTheDocument();
+  });
+
+  it("Add their name appears after a partner turn", () => {
+    render(
+      <SessionProvider>
+        <Seed actions={[{ type: "partner/final", text: "Are you coming to dinner?", at: 1000 }]} />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
+    expect(screen.getByRole("button", { name: "Add their name" })).toBeInTheDocument();
+  });
+
+  it("Change name appears when a name is already set", () => {
+    sessionStorage.setItem("tit:partner", "Tom");
+    renderPanel();
+    expect(screen.getByRole("button", { name: "Change name" })).toBeInTheDocument();
+  });
+
+  it("Add their name opens one inline input; Enter saves and the band, button and history use it", () => {
+    render(
+      <SessionProvider>
+        <Seed actions={[{ type: "partner/final", text: "Are you coming to dinner?", at: 1000 }]} />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
     fireEvent.click(screen.getByRole("button", { name: "Add their name" }));
     const input = screen.getByRole("textbox", { name: "Their name" });
     fireEvent.change(input, { target: { value: "Tom" } });
@@ -404,7 +444,15 @@ describe("PartnerPanel", () => {
   });
 
   it("Add their name saves on blur and cancels on Escape", () => {
-    renderPanel();
+    render(
+      <SessionProvider>
+        <Seed actions={[{ type: "partner/final", text: "Are you coming to dinner?", at: 1000 }]} />
+        <PartnerPanel />
+      </SessionProvider>,
+    );
+    act(() => {
+      screen.getByTestId("seed").click();
+    });
     fireEvent.click(screen.getByRole("button", { name: "Add their name" }));
     const input = screen.getByRole("textbox", { name: "Their name" });
     fireEvent.change(input, { target: { value: "Asha" } });
