@@ -56,6 +56,10 @@ export function PartnerPanel() {
   const spoken = lastPartner?.text ?? "";
   const interim = state.partnerInterim;
   const voiceOff = !listener.supported || listener.error !== null;
+  // No "Add their name" before there is anyone to name.
+  const showNameControl =
+    !state.demoActive &&
+    (partner.name !== "" || listener.listening || lastPartner !== undefined);
 
   // The band grows to a sensible maximum, then the text scrolls inside it.
   // Keep the newest words in view whenever the partner speaks.
@@ -165,7 +169,7 @@ export function PartnerPanel() {
           </div>
         )}
 
-        {!state.demoActive && (
+        {showNameControl && (
           <div className="partner-name">
             {editingName ? (
               <input

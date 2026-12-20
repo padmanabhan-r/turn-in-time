@@ -13,7 +13,7 @@ test("a fresh visit to /app shows setup, Start talking starts the tour, and no S
   await expect(
     page.getByText("You type a few letters. It offers five full replies, in your own words."),
   ).toBeVisible();
-  await page.getByRole("textbox", { name: "Your name" }).fill("Asha");
+  await page.getByRole("textbox", { name: "Name of the person who'll use this" }).fill("Asha");
   await page.getByRole("button", { name: "Start talking" }).click();
 
   await expect(page.getByText("Show me around · 1 of 5")).toBeVisible();
